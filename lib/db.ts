@@ -4,7 +4,6 @@ import { Pool, type PoolClient } from "@neondatabase/serverless";
 // The WebSocket pool rather than the HTTP driver: saving a meal writes the
 // entry and its items together, and that needs a real transaction.
 declare global {
-  // eslint-disable-next-line no-var
   var __ceiaPool: Pool | undefined;
 }
 

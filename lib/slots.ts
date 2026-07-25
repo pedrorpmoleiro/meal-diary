@@ -4,7 +4,11 @@
  *
  * `defaultTime` is only a starting value for the time picker; nothing enforces
  * it. `tone` maps to the CSS custom properties in globals.css that ramp from
- * morning gold down to night indigo.
+ * morning gold down to night indigo, and follows the light/dark theme.
+ *
+ * `toneOnDark` repeats the dark-theme value as a literal, for the OG image:
+ * Satori cannot resolve CSS variables. globals.css remains the source of truth
+ * for anything rendered in the browser.
  */
 export const MEAL_SLOTS = [
   {
@@ -13,6 +17,7 @@ export const MEAL_SLOTS = [
     pt: "pequeno-almoço",
     defaultTime: "08:00",
     tone: "var(--slot-1)",
+    toneOnDark: "#f0bd6a",
   },
   {
     id: "mid_morning",
@@ -20,6 +25,7 @@ export const MEAL_SLOTS = [
     pt: "meio da manhã",
     defaultTime: "10:30",
     tone: "var(--slot-2)",
+    toneOnDark: "#e5a256",
   },
   {
     id: "lunch",
@@ -27,6 +33,7 @@ export const MEAL_SLOTS = [
     pt: "almoço",
     defaultTime: "13:00",
     tone: "var(--slot-3)",
+    toneOnDark: "#d4885c",
   },
   {
     id: "afternoon_snack",
@@ -34,6 +41,7 @@ export const MEAL_SLOTS = [
     pt: "lanche",
     defaultTime: "17:00",
     tone: "var(--slot-4)",
+    toneOnDark: "#b8756a",
   },
   {
     id: "dinner",
@@ -41,6 +49,7 @@ export const MEAL_SLOTS = [
     pt: "jantar",
     defaultTime: "20:00",
     tone: "var(--slot-5)",
+    toneOnDark: "#8a6d9c",
   },
   {
     id: "supper",
@@ -48,6 +57,7 @@ export const MEAL_SLOTS = [
     pt: "ceia",
     defaultTime: "23:00",
     tone: "var(--slot-6)",
+    toneOnDark: "#8f88c9",
   },
 ] as const;
 

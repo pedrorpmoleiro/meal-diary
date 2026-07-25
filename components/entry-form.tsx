@@ -9,15 +9,29 @@ import {
 } from "@/app/day/[date]/[slot]/actions";
 import type { ItemKind, MealItem } from "@/lib/queries";
 
-type Row = MealItem & { key: string };
+/**
+ * Quantity is held as raw text, not a number: mid-typing values like "1." or
+ * "1,5" are not yet numbers, and coercing them produces NaN in the input.
+ * The action parses and validates it server-side.
+ */
+type Row = {
+  key: string;
+  name: string;
+  quantity: string;
+  unit: string;
+  kind: ItemKind;
+  /** Set once the user edits the unit, so autocomplete stops overwriting it. */
+  unitTouched: boolean;
+};
 
 let rowCounter = 0;
 const newRow = (item?: Partial<MealItem>): Row => ({
   key: `row-${rowCounter++}`,
   name: item?.name ?? "",
-  quantity: item?.quantity ?? null,
-  unit: item?.unit ?? null,
+  quantity: item?.quantity == null ? "" : String(item.quantity),
+  unit: item?.unit ?? "",
   kind: item?.kind ?? "food",
+  unitTouched: Boolean(item?.unit),
 });
 
 // Deliberately sets no width: `w-full` here would win the cascade over the
@@ -62,17 +76,33 @@ export function EntryForm({
   const [place, setPlace] = useState<"home" | "out">(initial?.place ?? "home");
   const listId = useId();
 
-  const update = (key: string, patch: Partial<MealItem>) =>
+  const update = (key: string, patch: Partial<Row>) =>
     setRows((current) =>
       current.map((row) => (row.key === key ? { ...row, ...patch } : row)),
     );
 
-  /** Filling a known item name adopts the unit and kind used last time. */
+  /**
+   * Typing a known item name adopts the unit and kind used last time — but
+   * never overwrites a unit the user has already edited themselves.
+   */
   const adoptSuggestion = (key: string, name: string) => {
-    const match = suggestions.find(
-      (s) => s.name.toLowerCase() === name.trim().toLowerCase(),
+    setRows((current) =>
+      current.map((row) => {
+        if (row.key !== key) return row;
+
+        const match = suggestions.find(
+          (s) => s.name.toLowerCase() === name.trim().toLowerCase(),
+        );
+        if (!match) return { ...row, name };
+
+        return {
+          ...row,
+          name,
+          kind: match.kind,
+          unit: row.unitTouched ? row.unit : (match.unit ?? ""),
+        };
+      }),
     );
-    update(key, match ? { name, unit: match.unit, kind: match.kind } : { name });
   };
 
   return (
@@ -131,12 +161,9 @@ export function EntryForm({
                 <div className="flex gap-2">
                   <input
                     name="item-quantity"
-                    value={row.quantity ?? ""}
+                    value={row.quantity}
                     onChange={(e) =>
-                      update(row.key, {
-                        quantity:
-                          e.target.value === "" ? null : Number(e.target.value),
-                      })
+                      update(row.key, { quantity: e.target.value })
                     }
                     inputMode="decimal"
                     placeholder="Qty"
@@ -145,8 +172,10 @@ export function EntryForm({
                   />
                   <input
                     name="item-unit"
-                    value={row.unit ?? ""}
-                    onChange={(e) => update(row.key, { unit: e.target.value })}
+                    value={row.unit}
+                    onChange={(e) =>
+                      update(row.key, { unit: e.target.value, unitTouched: true })
+                    }
                     placeholder="slices, ml, plate…"
                     className={`${field} min-w-0 flex-1`}
                     aria-label="Unit"

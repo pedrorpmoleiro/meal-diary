@@ -85,7 +85,7 @@ export function SlotCard({
             {(entry.place === "out" || entry.note) && (
               <p className="mt-2 text-xs text-ink-muted">
                 {entry.place === "out" && (
-                  <span className="mr-2 rounded-full bg-accent-soft px-2 py-0.5 text-accent">
+                  <span className="mr-2 rounded-full bg-accent-soft px-2 py-0.5 text-accent-ink">
                     {entry.placeName ?? "Eating out"}
                   </span>
                 )}
