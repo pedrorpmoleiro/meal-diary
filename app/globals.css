@@ -1,26 +1,90 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* ---------------------------------------------------------------------------
+   Ceia — design tokens
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+   The organising idea is the light of a single day. The six meal slots form a
+   "meridian" running down the page, and their station colours ramp from
+   morning gold to night indigo — the last slot, ceia, lands exactly on the
+   brand ink. Everything else stays quiet so the meridian carries the page.
+--------------------------------------------------------------------------- */
+
+:root {
+  --ground: #f6f2ea; /* porcelain */
+  --ground-raised: #fffdf8; /* cards sit slightly above the ground */
+  --ink: #211e43; /* deep indigo */
+  --ink-muted: #6b6788;
+  --ink-faint: #a5a1b8;
+  --rule: #e3ddd0;
+  --accent: #d98a2b; /* amber — logged state, primary action */
+  --accent-soft: #f7e6cd;
+  --danger: #a33c2e;
+
+  /* Dawn → night ramp, one stop per meal slot */
+  --slot-1: #e9a94a; /* breakfast        ~07:30 */
+  --slot-2: #de8f3a; /* mid-morning      ~10:30 */
+  --slot-3: #c9743f; /* lunch            ~13:00 */
+  --slot-4: #a05b4e; /* afternoon snack  ~17:00 */
+  --slot-5: #5e4668; /* dinner           ~20:00 */
+  --slot-6: #2e2a55; /* ceia             ~23:00 */
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --ground: #141227;
+    --ground-raised: #1d1a38;
+    --ink: #ede9e0;
+    --ink-muted: #9c97b5;
+    --ink-faint: #656082;
+    --rule: #2c2850;
+    --accent: #e8a44b;
+    --accent-soft: #3a2e1c;
+    --danger: #d97a68;
+
+    /* The ramp holds its dawn→night reading, lifted for contrast on dark. */
+    --slot-1: #f0bd6a;
+    --slot-2: #e5a256;
+    --slot-3: #d4885c;
+    --slot-4: #b8756a;
+    --slot-5: #8a6d9c;
+    --slot-6: #8f88c9;
   }
 }
 
+@theme inline {
+  --color-ground: var(--ground);
+  --color-ground-raised: var(--ground-raised);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-faint: var(--ink-faint);
+  --color-rule: var(--rule);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-bricolage);
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--ground);
+  color: var(--ink);
+}
+
+/* Times, quantities and dates are the app's real data — always tabular. */
+.tnum {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

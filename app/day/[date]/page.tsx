@@ -1,0 +1,84 @@
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import type { Metadata } from "next";
+
+import { DateNav } from "@/components/date-nav";
+import { Logo } from "@/components/logo";
+import { SignOut } from "@/components/sign-out";
+import { SlotCard } from "@/components/slot-card";
+import { TimeZoneSync } from "@/components/timezone-sync";
+import { getTimeZone, requireUser } from "@/lib/dal";
+import { dayLabel, isValidDayString, todayIn } from "@/lib/dates";
+import { getDay } from "@/lib/queries";
+import { MEAL_SLOTS } from "@/lib/slots";
+
+// Every read here is session-scoped, so nothing on this route may be cached.
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata(
+  props: PageProps<"/day/[date]">,
+): Promise<Metadata> {
+  const { date } = await props.params;
+  return { title: isValidDayString(date) ? date : "Day" };
+}
+
+export default async function DayPage(props: PageProps<"/day/[date]">) {
+  const { date } = await props.params;
+  if (!isValidDayString(date)) notFound();
+
+  const [user, timeZone] = await Promise.all([requireUser(), getTimeZone()]);
+  const today = todayIn(timeZone);
+
+  // The diary is a record, not a plan.
+  if (date > today) redirect(`/day/${today}`);
+
+  const entries = await getDay(user.id, date);
+  const bySlot = new Map(entries.map((entry) => [entry.slot, entry]));
+  const loggedCount = entries.length;
+
+  return (
+    <>
+      <TimeZoneSync />
+
+      <div className="relative mx-auto w-full max-w-md px-4 pb-16 pt-4">
+        <header className="mb-8 flex items-center justify-between">
+          <Link href="/" aria-label="Ceia">
+            <Logo />
+          </Link>
+          <div className="flex items-center gap-4">
+            <Link
+              href="/week"
+              className="text-xs text-ink-muted underline underline-offset-4 hover:text-ink"
+            >
+              Week
+            </Link>
+            <SignOut />
+          </div>
+        </header>
+
+        <DateNav day={date} today={today} />
+
+        <p className="tnum mt-6 text-center text-xs uppercase tracking-widest text-ink-faint">
+          {loggedCount} of {MEAL_SLOTS.length} logged
+        </p>
+
+        <ol className="mt-6 space-y-1">
+          {MEAL_SLOTS.map((slot, index) => (
+            <SlotCard
+              key={slot.id}
+              slot={slot}
+              entry={bySlot.get(slot.id) ?? null}
+              day={date}
+              timeZone={timeZone}
+              isLast={index === MEAL_SLOTS.length - 1}
+            />
+          ))}
+        </ol>
+
+        <p className="mt-10 text-center text-xs text-ink-faint">
+          {dayLabel(date, today)} · {timeZone.replace("_", " ")}
+        </p>
+      </div>
+    </>
+  );
+}
