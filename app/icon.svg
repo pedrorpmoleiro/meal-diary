@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <title>Ceia</title>
+  <rect width="32" height="32" rx="8" fill="#211e43" />
+  <path
+    d="M11.691 8.254 A9.75 9.75 0 1 0 24.297 22.121 A10.5 10.5 0 0 1 11.691 8.254 Z"
+    fill="#f6f2ea"
+  />
+</svg>
