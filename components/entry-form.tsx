@@ -147,7 +147,10 @@ export function EntryForm({
         <ul className="mt-3 space-y-3">
           {rows.map((row) => (
             <li key={row.key} className="flex gap-2">
-              <div className="flex-1 space-y-2">
+              {/* min-w-0: a flex child defaults to min-width:auto and will not
+                  shrink below its content's intrinsic width, which pushed this
+                  row ~90px past the viewport on a 375px phone. */}
+              <div className="min-w-0 flex-1 space-y-2">
                 <input
                   name="item-name"
                   value={row.name}

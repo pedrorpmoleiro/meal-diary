@@ -8,7 +8,7 @@ import { SignOut } from "@/components/sign-out";
 import { SlotCard } from "@/components/slot-card";
 import { TimeZoneSync } from "@/components/timezone-sync";
 import { getTimeZone, requireUser } from "@/lib/dal";
-import { dayLabel, isValidDayString, todayIn } from "@/lib/dates";
+import { isValidDayString, todayIn } from "@/lib/dates";
 import { getDay } from "@/lib/queries";
 import { MEAL_SLOTS } from "@/lib/slots";
 
@@ -75,8 +75,10 @@ export default async function DayPage(props: PageProps<"/day/[date]">) {
           ))}
         </ol>
 
+        {/* Whose diary this is. Without it there is no way to tell one
+            account from another on a shared device. */}
         <p className="mt-10 text-center text-xs text-ink-faint">
-          {dayLabel(date, today)} · {timeZone.replace("_", " ")}
+          {user.name ?? user.email} · {timeZone.replace("_", " ")}
         </p>
       </div>
     </>
