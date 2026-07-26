@@ -12,6 +12,8 @@ import { cookies } from "next/headers";
  * beyond the timezone, and all of it is strictly functional — see /privacy.
  */
 
+import { isLocale, LOCALE_COOKIE, type Locale } from "@/lib/i18n";
+
 export const THEMES = ["system", "light", "dark"] as const;
 export type Theme = (typeof THEMES)[number];
 
@@ -36,6 +38,15 @@ export function isValidTimeZone(value: string): boolean {
 export const getTheme = cache(async (): Promise<Theme> => {
   const value = (await cookies()).get(THEME_COOKIE)?.value;
   return value && isTheme(value) ? value : "system";
+});
+
+/**
+ * Portuguese only when explicitly chosen. Guessing from Accept-Language would
+ * make the language flip depending on which device you opened the diary on.
+ */
+export const getLocale = cache(async (): Promise<Locale> => {
+  const value = (await cookies()).get(LOCALE_COOKIE)?.value;
+  return value && isLocale(value) ? value : "en";
 });
 
 export const isTimeZonePinned = cache(async (): Promise<boolean> => {

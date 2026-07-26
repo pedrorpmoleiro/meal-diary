@@ -6,6 +6,8 @@ import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth/server";
 import { requireUser } from "@/lib/dal";
+import { dictionary, isLocale, LOCALE_COOKIE } from "@/lib/i18n";
+import { getLocale } from "@/lib/preferences";
 import {
   isTheme,
   isValidTimeZone,
@@ -35,6 +37,17 @@ export async function setThemeAction(formData: FormData): Promise<void> {
   if (!isTheme(theme)) return;
 
   (await cookies()).set(THEME_COOKIE, theme, COOKIE_OPTIONS);
+  revalidatePath("/", "layout");
+  redirect("/settings");
+}
+
+export async function setLocaleAction(formData: FormData): Promise<void> {
+  await requireUser();
+
+  const locale = String(formData.get("locale") ?? "");
+  if (!isLocale(locale)) return;
+
+  (await cookies()).set(LOCALE_COOKIE, locale, COOKIE_OPTIONS);
   revalidatePath("/", "layout");
   redirect("/settings");
 }
@@ -71,15 +84,16 @@ export async function deleteAccountAction(
   formData: FormData,
 ): Promise<DeleteAccountState> {
   const user = await requireUser();
+  const t = dictionary(await getLocale());
 
   if (String(formData.get("confirm") ?? "").trim() !== "DELETE") {
-    return { error: "Type DELETE in the confirmation box." };
+    return { error: t.errTypeDelete };
   }
 
   const password = String(formData.get("password") ?? "");
-  if (!password) return { error: "Enter your password to confirm." };
+  if (!password) return { error: t.errPasswordRequired };
   if (!user.email) {
-    return { error: "This account cannot be deleted here. Please contact support." };
+    return { error: t.errDeleteUnsupported };
   }
 
   // Deleting everything is irreversible, so prove it is really you. Neon's
@@ -90,17 +104,14 @@ export async function deleteAccountAction(
     password,
   });
   if (signInError) {
-    return { error: "That password is not correct." };
+    return { error: t.errPasswordWrong };
   }
 
   try {
     await deleteAccount(user.id);
   } catch (error) {
     console.error("Account deletion failed", error);
-    return {
-      error:
-        "Your account could not be deleted and nothing has been changed. Please contact support.",
-    };
+    return { error: t.errDeleteFailed };
   }
 
   redirect("/");

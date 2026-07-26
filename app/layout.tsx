@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
 
-import { getTheme } from "@/lib/preferences";
+import { getLocale, getTheme } from "@/lib/preferences";
 import "./globals.css";
 
 // Display: a grotesque with real character rather than the editorial serif
@@ -47,11 +47,11 @@ export default async function RootLayout({
   // Read on the server so the correct palette is in the very first byte of
   // HTML. The usual alternative — an inline script reading localStorage —
   // would need a CSP exemption, and still flashes on slow connections.
-  const theme = await getTheme();
+  const [theme, locale] = await Promise.all([getTheme(), getLocale()]);
 
   return (
     <html
-      lang="en"
+      lang={locale}
       {...(theme === "system" ? {} : { "data-theme": theme })}
       className={`${bricolage.variable} ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >

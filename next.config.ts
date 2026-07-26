@@ -5,9 +5,30 @@ import type { NextConfig } from "next";
  * request, so it lives in proxy.ts. Everything below is static and safe to
  * serve from the edge.
  */
+/**
+ * Server Actions compare the request's Origin against the Host. Behind
+ * Vercel's proxy the forwarded host can differ from the origin the browser
+ * sent, which rejects the action with an origin mismatch — it shows up first
+ * on sign-in, because that is the first action a visitor triggers.
+ *
+ * VERCEL_PROJECT_PRODUCTION_URL covers the stable production domain and
+ * VERCEL_URL the per-deployment preview URL; neither includes a scheme.
+ */
+const allowedOrigins = [
+  process.env.VERCEL_PROJECT_PRODUCTION_URL,
+  process.env.VERCEL_URL,
+  process.env.NEXT_PUBLIC_SITE_URL?.replace(/^https?:\/\//, ""),
+].filter((value): value is string => Boolean(value));
+
 const nextConfig: NextConfig = {
   // Do not advertise the framework to anyone scanning.
   poweredByHeader: false,
+
+  experimental: {
+    serverActions: {
+      allowedOrigins: [...new Set([...allowedOrigins, "*.vercel.app"])],
+    },
+  },
 
   async headers() {
     return [

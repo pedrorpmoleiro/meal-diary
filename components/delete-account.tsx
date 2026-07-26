@@ -6,13 +6,15 @@ import {
   deleteAccountAction,
   type DeleteAccountState,
 } from "@/app/settings/actions";
+import { dictionary, type Locale } from "@/lib/i18n";
 
 /**
  * Erasure is irreversible and there is no "are you sure" dialog to fall back
  * on without JavaScript, so the confirmation is the form itself: the section
  * stays collapsed, and the action refuses anything but the literal word.
  */
-export function DeleteAccount() {
+export function DeleteAccount({ locale }: { locale: Locale }) {
+  const t = dictionary(locale);
   const [state, formAction, pending] = useActionState<
     DeleteAccountState,
     FormData
@@ -21,14 +23,13 @@ export function DeleteAccount() {
   return (
     <details className="group rounded-xl border border-rule p-4">
       <summary className="cursor-pointer list-none text-sm text-danger marker:content-none">
-        Delete my account
+        {t.deleteAccount}
         <span className="ml-2 text-ink-faint group-open:hidden">›</span>
       </summary>
 
       <form action={formAction} className="mt-4 space-y-3">
         <p className="text-sm text-ink-muted">
-          This permanently deletes your account and every meal you have logged.
-          It cannot be undone. If you want a copy, export your data first.
+          {t.deleteAccountWarning}
         </p>
 
         <div>
@@ -36,7 +37,7 @@ export function DeleteAccount() {
             htmlFor="delete-password"
             className="block text-xs uppercase tracking-widest text-ink-faint"
           >
-            Your password
+            {t.yourPassword}
           </label>
           <input
             id="delete-password"
@@ -53,7 +54,7 @@ export function DeleteAccount() {
             htmlFor="confirm"
             className="block text-xs uppercase tracking-widest text-ink-faint"
           >
-            Type DELETE to confirm
+            {t.typeDeleteToConfirm}
           </label>
           <input
             id="confirm"
@@ -75,7 +76,7 @@ export function DeleteAccount() {
           disabled={pending}
           className="rounded-lg border border-danger px-4 py-2 text-sm text-danger transition-colors hover:bg-danger hover:text-ground disabled:opacity-50"
         >
-          {pending ? "Deleting…" : "Delete my account permanently"}
+          {pending ? t.deleting : t.deletePermanently}
         </button>
       </form>
     </details>

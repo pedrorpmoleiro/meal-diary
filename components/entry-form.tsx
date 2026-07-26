@@ -7,6 +7,7 @@ import {
   saveEntryAction,
   type EntryFormState,
 } from "@/app/day/[date]/[slot]/actions";
+import { dictionary, type Locale } from "@/lib/i18n";
 import type { ItemKind, MealItem } from "@/lib/queries";
 
 /**
@@ -48,6 +49,7 @@ export function EntryForm({
   initial,
   suggestions,
   frequent,
+  locale,
 }: {
   day: string;
   slot: string;
@@ -62,7 +64,9 @@ export function EntryForm({
   } | null;
   suggestions: { name: string; unit: string | null; kind: ItemKind }[];
   frequent: { items: MealItem[]; timesLogged: number }[];
+  locale: Locale;
 }) {
+  const t = dictionary(locale);
   const [state, formAction, pending] = useActionState<EntryFormState, FormData>(
     saveEntryAction,
     undefined,
@@ -119,7 +123,7 @@ export function EntryForm({
       {frequent.length > 0 && (
         <section>
           <h2 className="text-xs uppercase tracking-widest text-ink-faint">
-            You often have
+            {t.youOftenHave}
           </h2>
           <div className="mt-2 flex flex-wrap gap-2">
             {frequent.map((preset, i) => (
@@ -141,7 +145,7 @@ export function EntryForm({
 
       <section>
         <h2 className="text-xs uppercase tracking-widest text-ink-faint">
-          Food &amp; drink
+          {t.foodAndDrink}
         </h2>
 
         <ul className="mt-3 space-y-3">
@@ -156,10 +160,10 @@ export function EntryForm({
                   value={row.name}
                   onChange={(e) => adoptSuggestion(row.key, e.target.value)}
                   list={listId}
-                  placeholder="What did you have?"
+                  placeholder={t.itemPlaceholder}
                   autoComplete="off"
                   className={`${field} w-full`}
-                  aria-label="Item"
+                  aria-label={t.item}
                 />
                 <div className="flex gap-2">
                   <input
@@ -169,9 +173,9 @@ export function EntryForm({
                       update(row.key, { quantity: e.target.value })
                     }
                     inputMode="decimal"
-                    placeholder="Qty"
+                    placeholder={t.qty}
                     className={`${field} tnum w-20`}
-                    aria-label="Quantity"
+                    aria-label={t.quantity}
                   />
                   <input
                     name="item-unit"
@@ -179,9 +183,9 @@ export function EntryForm({
                     onChange={(e) =>
                       update(row.key, { unit: e.target.value, unitTouched: true })
                     }
-                    placeholder="slices, ml, plate…"
+                    placeholder={t.unitPlaceholder}
                     className={`${field} min-w-0 flex-1`}
-                    aria-label="Unit"
+                    aria-label={t.unit}
                   />
                   <select
                     name="item-kind"
@@ -190,10 +194,10 @@ export function EntryForm({
                       update(row.key, { kind: e.target.value as ItemKind })
                     }
                     className={`${field} w-24`}
-                    aria-label="Food or drink"
+                    aria-label={t.foodOrDrink}
                   >
-                    <option value="food">Food</option>
-                    <option value="drink">Drink</option>
+                    <option value="food">{t.food}</option>
+                    <option value="drink">{t.drink}</option>
                   </select>
                 </div>
               </div>
@@ -208,7 +212,7 @@ export function EntryForm({
                   )
                 }
                 className="mt-1 size-8 shrink-0 self-start rounded-full text-ink-faint transition-colors hover:bg-accent-soft hover:text-danger"
-                aria-label={`Remove ${row.name || "item"}`}
+                aria-label={t.removeItem(row.name || t.itemFallback)}
               >
                 ×
               </button>
@@ -221,7 +225,7 @@ export function EntryForm({
           onClick={() => setRows((current) => [...current, newRow()])}
           className="mt-3 text-sm text-ink-muted underline underline-offset-4 hover:text-ink"
         >
-          Add another
+          {t.addAnother}
         </button>
       </section>
 
@@ -231,7 +235,7 @@ export function EntryForm({
             htmlFor="time"
             className="w-20 shrink-0 text-xs uppercase tracking-widest text-ink-faint"
           >
-            Time
+            {t.time}
           </label>
           <input
             id="time"
@@ -245,7 +249,7 @@ export function EntryForm({
 
         <div className="flex items-center gap-3">
           <span className="w-20 shrink-0 text-xs uppercase tracking-widest text-ink-faint">
-            Where
+            {t.where}
           </span>
           <input type="hidden" name="place" value={place} />
           <div className="inline-flex rounded-lg border border-rule p-0.5">
@@ -261,7 +265,7 @@ export function EntryForm({
                     : "text-ink-muted hover:text-ink"
                 }`}
               >
-                {option === "home" ? "At home" : "Eating out"}
+                {option === "home" ? t.atHome : t.eatingOut}
               </button>
             ))}
           </div>
@@ -273,13 +277,13 @@ export function EntryForm({
               htmlFor="place-name"
               className="w-20 shrink-0 text-xs uppercase tracking-widest text-ink-faint"
             >
-              Place
+              {t.place}
             </label>
             <input
               id="place-name"
               name="place-name"
               defaultValue={initial?.placeName ?? ""}
-              placeholder="Where were you?"
+              placeholder={t.placePlaceholder}
               className={`${field} w-full`}
             />
           </div>
@@ -290,14 +294,14 @@ export function EntryForm({
             htmlFor="note"
             className="w-20 shrink-0 pt-2 text-xs uppercase tracking-widest text-ink-faint"
           >
-            Note
+            {t.note}
           </label>
           <textarea
             id="note"
             name="note"
             defaultValue={initial?.note ?? ""}
             rows={2}
-            placeholder="Optional"
+            placeholder={t.optional}
             className={`${field} w-full`}
           />
         </div>
@@ -315,7 +319,7 @@ export function EntryForm({
           disabled={pending}
           className="flex-1 rounded-lg bg-ink px-4 py-2.5 text-sm font-medium text-ground transition-opacity hover:opacity-90 disabled:opacity-50"
         >
-          {pending ? "Saving…" : `Save ${slotLabel.toLowerCase()}`}
+          {pending ? t.saving : t.saveMeal(slotLabel)}
         </button>
 
         {initial && (
@@ -326,7 +330,7 @@ export function EntryForm({
             formNoValidate
             className="rounded-lg border border-rule px-4 py-2.5 text-sm text-ink-muted transition-colors hover:border-danger hover:text-danger"
           >
-            Delete
+            {t.delete}
           </button>
         )}
       </div>

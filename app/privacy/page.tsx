@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { LegalPage } from "@/components/legal-page";
+import { getLocale } from "@/lib/preferences";
 import {
   CONTROLLER,
   LAST_UPDATED,
@@ -13,9 +14,11 @@ export const metadata: Metadata = {
     "What Ceia stores, why, for how long, and the rights you have over it under the GDPR.",
 };
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const locale = await getLocale();
+
   return (
-    <LegalPage title="Privacy policy" updated={LAST_UPDATED}>
+    <LegalPage title="Privacy policy" updated={LAST_UPDATED} locale={locale}>
       <p>
         Ceia is a meal diary. It stores what you tell it you ate, and as little
         else as possible. This policy explains what is collected, why, where it

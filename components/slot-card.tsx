@@ -2,8 +2,9 @@ import Link from "next/link";
 
 import type { DayString } from "@/lib/dates";
 import { timeIn } from "@/lib/dates";
+import { dictionary, type Locale } from "@/lib/i18n";
 import type { MealEntry } from "@/lib/queries";
-import type { MealSlot } from "@/lib/slots";
+import { slotLabel, slotSubLabel, type MealSlot } from "@/lib/slots";
 
 function formatQuantity(quantity: number | null, unit: string | null): string {
   if (quantity === null && !unit) return "";
@@ -22,15 +23,19 @@ export function SlotCard({
   entry,
   day,
   timeZone,
+  locale,
   isLast,
 }: {
   slot: MealSlot;
   entry: MealEntry | null;
   day: DayString;
   timeZone: string;
+  locale: Locale;
   isLast: boolean;
 }) {
+  const t = dictionary(locale);
   const logged = entry !== null;
+  const subLabel = slotSubLabel(slot, locale);
 
   return (
     <li className="relative flex gap-4 pb-1">
@@ -57,7 +62,7 @@ export function SlotCard({
       >
         <div className="flex items-baseline justify-between gap-3">
           <span className="font-display text-lg leading-none tracking-tight">
-            {slot.label}
+            {slotLabel(slot, locale)}
           </span>
           <span className="tnum shrink-0 text-xs text-ink-faint">
             {logged ? timeIn(entry.eatenAt, timeZone) : slot.defaultTime}
@@ -86,7 +91,7 @@ export function SlotCard({
               <p className="mt-2 text-xs text-ink-muted">
                 {entry.place === "out" && (
                   <span className="mr-2 rounded-full bg-accent-soft px-2 py-0.5 text-accent-ink">
-                    {entry.placeName ?? "Eating out"}
+                    {entry.placeName ?? t.eatingOut}
                   </span>
                 )}
                 {entry.note}
@@ -95,7 +100,8 @@ export function SlotCard({
           </>
         ) : (
           <p className="mt-1.5 text-sm text-ink-faint group-hover:text-ink-muted">
-            Nothing logged — {slot.pt}
+            {t.nothingLogged}
+            {subLabel ? ` — ${subLabel}` : ""}
           </p>
         )}
       </Link>

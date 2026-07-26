@@ -111,15 +111,24 @@ export function timeIn(instant: Date, timeZone: string): string {
 }
 
 /** "Today", "Yesterday", or "Thu 12 Jun" — the date-nav heading. */
-export function dayLabel(day: DayString, today: DayString): string {
-  if (day === today) return "Today";
-  if (day === addDays(today, -1)) return "Yesterday";
-  if (day === addDays(today, 1)) return "Tomorrow";
+export function dayLabel(
+  day: DayString,
+  today: DayString,
+  names: { today: string; yesterday: string; tomorrow: string } = {
+    today: "Today",
+    yesterday: "Yesterday",
+    tomorrow: "Tomorrow",
+  },
+  intlLocale = "en-GB",
+): string {
+  if (day === today) return names.today;
+  if (day === addDays(today, -1)) return names.yesterday;
+  if (day === addDays(today, 1)) return names.tomorrow;
 
   const [y, m, d] = day.split("-").map(Number);
   const probe = new Date(Date.UTC(y, m - 1, d));
   const sameYear = String(y) === today.slice(0, 4);
-  return new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat(intlLocale, {
     timeZone: "UTC",
     weekday: "short",
     day: "numeric",

@@ -6,6 +6,8 @@ import { redirect } from "next/navigation";
 import { getTimeZone, requireUser } from "@/lib/dal";
 import { instantFrom, isValidDayString } from "@/lib/dates";
 import { isValidTime, MAX_NOTE, parseItems, text } from "@/lib/entry-input";
+import { dictionary } from "@/lib/i18n";
+import { getLocale } from "@/lib/preferences";
 import { deleteEntry, saveEntry } from "@/lib/queries";
 import { isMealSlotId } from "@/lib/slots";
 
@@ -18,22 +20,23 @@ export async function saveEntryAction(
   // Server Actions are reachable by direct POST — never trust the caller.
   const user = await requireUser();
   const timeZone = await getTimeZone();
+  const t = dictionary(await getLocale());
 
   const day = text(formData, "day");
   const slot = text(formData, "slot");
   if (!isValidDayString(day) || !isMealSlotId(slot)) {
-    return { error: "That meal slot doesn't exist." };
+    return { error: t.errSlotMissing };
   }
 
   const time = text(formData, "time");
   if (!isValidTime(time)) {
-    return { error: "Enter a time as HH:MM." };
+    return { error: t.errTime };
   }
 
   const parsed = parseItems(formData);
   if (!parsed.ok) return { error: parsed.error };
   if (parsed.value.length === 0) {
-    return { error: "Add at least one food or drink." };
+    return { error: t.errNoItems };
   }
 
   const place = text(formData, "place") === "out" ? "out" : "home";
@@ -42,7 +45,7 @@ export async function saveEntryAction(
 
   const note = text(formData, "note");
   if (note.length > MAX_NOTE) {
-    return { error: "That note is too long." };
+    return { error: t.errNoteLong };
   }
 
   await saveEntry(user.id, {
