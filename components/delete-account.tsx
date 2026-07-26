@@ -31,16 +31,38 @@ export function DeleteAccount() {
           It cannot be undone. If you want a copy, export your data first.
         </p>
 
-        <label htmlFor="confirm" className="block text-xs uppercase tracking-widest text-ink-faint">
-          Type DELETE to confirm
-        </label>
-        <input
-          id="confirm"
-          name="confirm"
-          autoComplete="off"
-          required
-          className="w-full rounded-lg border border-rule bg-ground-raised px-3 py-2 text-sm text-ink focus:outline-2 focus:outline-offset-1 focus:outline-danger"
-        />
+        <div>
+          <label
+            htmlFor="delete-password"
+            className="block text-xs uppercase tracking-widest text-ink-faint"
+          >
+            Your password
+          </label>
+          <input
+            id="delete-password"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            required
+            className="mt-1.5 w-full rounded-lg border border-rule bg-ground-raised px-3 py-2 text-sm text-ink focus:outline-2 focus:outline-offset-1 focus:outline-danger"
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor="confirm"
+            className="block text-xs uppercase tracking-widest text-ink-faint"
+          >
+            Type DELETE to confirm
+          </label>
+          <input
+            id="confirm"
+            name="confirm"
+            autoComplete="off"
+            required
+            className="mt-1.5 w-full rounded-lg border border-rule bg-ground-raised px-3 py-2 text-sm text-ink focus:outline-2 focus:outline-offset-1 focus:outline-danger"
+          />
+        </div>
 
         {state?.error && (
           <p role="alert" className="text-sm text-danger">
