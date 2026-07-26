@@ -169,6 +169,64 @@ body {
   font-weight: 600;
 }
 
+/* ---------------------------------------------------------------------------
+   Motion
+
+   One gesture, reused: content rises a few pixels as it fades in. The day's
+   six stations stagger down the meridian, which is the only place the timing
+   is deliberately theatrical — it traces the shape of a day. Everything else
+   uses the same curve so nothing feels bolted on.
+
+   All of it is switched off by the reduced-motion rule at the end of this file.
+--------------------------------------------------------------------------- */
+
+@keyframes ceia-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ceia-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.rise {
+  animation: ceia-rise 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.fade {
+  animation: ceia-fade 0.3s ease-out both;
+}
+
+/* Station dots settle in with a small overshoot, like something being set down. */
+@keyframes ceia-settle {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  60% {
+    transform: scale(1.12);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.settle {
+  animation: ceia-settle 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
 /* Times, quantities and dates are the app's real data — always tabular. */
 .tnum {
   font-family: var(--font-mono);

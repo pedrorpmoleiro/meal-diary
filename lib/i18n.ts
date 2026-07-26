@@ -47,7 +47,6 @@ const en = {
   signIn: "Sign in",
 
   // Day view
-  logged: "logged",
   ofSixLogged: (n: number, total: number) => `${n} of ${total} logged`,
   nothingLogged: "Nothing logged",
   eatingOut: "Eating out",
@@ -55,9 +54,6 @@ const en = {
   previousDay: "Previous day",
   nextDay: "Next day",
 
-  // Week view
-  lastSevenDays: "Last 7 days",
-  weekIntro: "Each column is a day; each dot a meal, from breakfast down to ceia.",
   weekDayLabel: (day: string, n: number, total: number) =>
     `${day}, ${n} of ${total} logged`,
 
@@ -158,6 +154,25 @@ const en = {
   notFoundBody: "That page isn’t a day in your diary.",
   goToToday: "Go to today",
   loadingDay: "Loading your day…",
+
+  // Calendar and stats
+  calendar: "Calendar",
+  month: "Month",
+  previousMonth: "Previous month",
+  nextMonth: "Next month",
+  thisMonth: "This month",
+  wholeMonth: "Whole month",
+  weekOf: (day: string) => `Week of ${day}`,
+  selectedWeek: "Selected week",
+  clearSelection: "Show whole month",
+  statMealsLogged: "Meals logged",
+  statDaysLogged: "Days with a log",
+  statAteOut: "Ate out",
+  statAtHome: "At home",
+  statMostLogged: "Most logged",
+  statNothingYet: "Nothing logged in this period yet.",
+  statTimes: (n: number) => `${n}×`,
+  calendarIntro: "Tap a day to open it, or a week to see just that week.",
 };
 
 /**
@@ -188,7 +203,6 @@ const pt: Dictionary = {
   startADiary: "Começar um diário",
   signIn: "Entrar",
 
-  logged: "registadas",
   ofSixLogged: (n: number, total: number) => `${n} de ${total} registadas`,
   nothingLogged: "Nada registado",
   eatingOut: "Fora de casa",
@@ -196,9 +210,6 @@ const pt: Dictionary = {
   previousDay: "Dia anterior",
   nextDay: "Dia seguinte",
 
-  lastSevenDays: "Últimos 7 dias",
-  weekIntro:
-    "Cada coluna é um dia; cada ponto uma refeição, do pequeno-almoço até à ceia.",
   weekDayLabel: (day: string, n: number, total: number) =>
     `${day}, ${n} de ${total} registadas`,
 
@@ -295,6 +306,24 @@ const pt: Dictionary = {
   notFoundBody: "Essa página não é um dia do seu diário.",
   goToToday: "Ir para hoje",
   loadingDay: "A carregar o seu dia…",
+
+  calendar: "Calendário",
+  month: "Mês",
+  previousMonth: "Mês anterior",
+  nextMonth: "Mês seguinte",
+  thisMonth: "Este mês",
+  wholeMonth: "Mês completo",
+  weekOf: (day: string) => `Semana de ${day}`,
+  selectedWeek: "Semana selecionada",
+  clearSelection: "Ver o mês completo",
+  statMealsLogged: "Refeições registadas",
+  statDaysLogged: "Dias com registo",
+  statAteOut: "Fora de casa",
+  statAtHome: "Em casa",
+  statMostLogged: "Mais registado",
+  statNothingYet: "Ainda não há registos neste período.",
+  statTimes: (n: number) => `${n}×`,
+  calendarIntro: "Toque num dia para o abrir, ou numa semana para ver só essa semana.",
 };
 
 const DICTIONARIES: Record<Locale, Dictionary> = { en, pt };

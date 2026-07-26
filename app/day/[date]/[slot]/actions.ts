@@ -59,7 +59,7 @@ export async function saveEntryAction(
   });
 
   revalidatePath(`/day/${day}`);
-  revalidatePath("/week");
+  revalidatePath("/calendar", "layout");
   redirect(`/day/${day}`);
 }
 
@@ -74,6 +74,6 @@ export async function deleteEntryAction(formData: FormData): Promise<void> {
   await deleteEntry(user.id, day, slot);
 
   revalidatePath(`/day/${day}`);
-  revalidatePath("/week");
+  revalidatePath("/calendar", "layout");
   redirect(`/day/${day}`);
 }

@@ -1,22 +1,8 @@
 import Link from "next/link";
 
+import { ChevronLeft, ChevronRight } from "@/components/icons";
 import { addDays, dayLabel, type DayString } from "@/lib/dates";
 import { dictionary, INTL_LOCALE, type Locale } from "@/lib/i18n";
-
-function Arrow({ direction }: { direction: "prev" | "next" }) {
-  return (
-    <svg viewBox="0 0 16 16" className="size-4" aria-hidden="true">
-      <path
-        d={direction === "prev" ? "M10 3 L5 8 L10 13" : "M6 3 L11 8 L6 13"}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
 
 export function DateNav({
   day,
@@ -35,14 +21,14 @@ export function DateNav({
   const canGoForward = day < today;
 
   const arrowClass =
-    "inline-flex size-9 items-center justify-center rounded-full border border-rule text-ink-muted transition-colors hover:border-ink-faint hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+    "inline-flex size-9 items-center justify-center rounded-full border border-rule text-ink-muted transition-all duration-200 hover:border-ink-faint hover:text-ink active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
   const names = { today: t.today, yesterday: t.yesterday, tomorrow: t.tomorrow };
 
   return (
     <div className="flex items-center justify-between gap-3">
       <Link href={`/day/${prev}`} className={arrowClass} aria-label={t.previousDay}>
-        <Arrow direction="prev" />
+        <ChevronLeft />
       </Link>
 
       <div className="text-center">
@@ -62,14 +48,14 @@ export function DateNav({
 
       {canGoForward ? (
         <Link href={`/day/${next}`} className={arrowClass} aria-label={t.nextDay}>
-          <Arrow direction="next" />
+          <ChevronRight />
         </Link>
       ) : (
         <span
           className={`${arrowClass} pointer-events-none opacity-30`}
           aria-hidden="true"
         >
-          <Arrow direction="next" />
+          <ChevronRight />
         </span>
       )}
     </div>

@@ -10,7 +10,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/day/", "/week", "/settings", "/auth/", "/api/"],
+      disallow: ["/day/", "/week", "/calendar/", "/settings", "/auth/", "/api/"],
     },
   };
 }
