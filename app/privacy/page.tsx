@@ -30,6 +30,7 @@ export default function PrivacyPage() {
       <h2>1. Who is responsible for your data</h2>
       <p>
         The <strong>data controller</strong> is {CONTROLLER.name}
+        {/* Address is optional — a sole trader need not publish one. */}
         {CONTROLLER.address ? `, ${CONTROLLER.address}` : ""}. You can reach us
         about anything in this policy at{" "}
         <a href={`mailto:${CONTROLLER.email}`}>{CONTROLLER.email}</a>.

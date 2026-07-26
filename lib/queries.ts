@@ -203,17 +203,37 @@ export async function exportEntries(userId: string): Promise<MealEntry[]> {
 }
 
 /**
- * Erasure (GDPR Article 17). The foreign key to neon_auth."user" cascades, so
- * deleting the account removes these rows anyway — this runs first so the data
- * is gone even if the account deletion later fails, and so erasure still works
- * if migration 0002 has not been applied.
+ * Erasure (GDPR Article 17).
+ *
+ * Neon's hosted Better Auth does not expose the `delete-user` endpoint — it
+ * returns 404, and the flag that enables it lives on Neon's side, not ours.
+ * With Managed Better Auth the `neon_auth` schema is a real schema in this
+ * database though, and our role can delete from it, so erasure is a row
+ * delete. Everything hangs off that row with ON DELETE CASCADE:
+ *
+ *   neon_auth.account     (credentials)  -> gone
+ *   neon_auth.session     (all sessions) -> gone, so the user is signed out
+ *   neon_auth.member      / invitation   -> gone
+ *   public.meal_entry     -> gone, and meal_item cascades from that
+ *
+ * Both statements run in one transaction: if the account row cannot be
+ * removed, the diary is rolled back rather than destroyed for nothing. The
+ * explicit entry delete also covers the case where migration 0002 was never
+ * applied and the cascade to meal_entry does not exist.
  */
-export async function deleteAllEntries(userId: string): Promise<number> {
-  const rows = await query<{ id: string }>(
-    `delete from meal_entry where user_id = $1 returning id`,
-    [userId],
-  );
-  return rows.length;
+export async function deleteAccount(userId: string): Promise<void> {
+  await transaction(async (client) => {
+    await client.query(`delete from meal_entry where user_id = $1`, [userId]);
+
+    const result = await client.query(
+      `delete from neon_auth."user" where id = $1`,
+      [userId],
+    );
+
+    if (result.rowCount === 0) {
+      throw new Error(`No account found to delete for user ${userId}`);
+    }
+  });
 }
 
 /** Item names this user has logged before, most-used first — for autocomplete. */

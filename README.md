@@ -106,6 +106,16 @@ to the page's own URL; redirecting one sends the mutation to the sign-in page
 (a 307 preserves the method) and the client receives HTML where it expected an
 action result.
 
+**Account deletion does not go through the auth SDK.** Neon's hosted Better
+Auth does not expose `delete-user` — the endpoint 404s, and the flag that
+enables it lives on Neon's side. With Managed Better Auth the `neon_auth`
+schema is a real schema in our own database, so `deleteAccount()` in
+`lib/queries.ts` deletes the `neon_auth."user"` row directly and lets the
+existing cascades take credentials, sessions, memberships and the whole diary
+with it. The user's password is re-checked via `signIn.email` first, and both
+statements run in one transaction so a failure destroys nothing. If Neon ever
+enables the endpoint, this can go back to `auth.deleteUser()`.
+
 **Diary dates are the user's local dates.** `entry_date` is a `date`, not
 derived from `eaten_at`, so a supper logged at 01:00 still belongs to the
 evening it belonged to. The browser's IANA timezone is stored in a `tz` cookie

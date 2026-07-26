@@ -13,7 +13,7 @@ import {
   TZ_COOKIE,
   TZ_PINNED_COOKIE,
 } from "@/lib/preferences";
-import { deleteAllEntries } from "@/lib/queries";
+import { deleteAccount } from "@/lib/queries";
 
 const YEAR = 60 * 60 * 24 * 365;
 
@@ -60,8 +60,11 @@ export async function setTimeZoneAction(formData: FormData): Promise<void> {
 export type DeleteAccountState = { error: string } | undefined;
 
 /**
- * GDPR Article 17. Entries are removed first so the diary is gone even if the
- * account deletion fails; the account delete would cascade to them anyway.
+ * GDPR Article 17.
+ *
+ * Reauthentication first, then a single transactional delete — see
+ * `deleteAccount` for why this does not go through the auth SDK. Nothing is
+ * destroyed until the password checks out and the transaction commits.
  */
 export async function deleteAccountAction(
   _prev: DeleteAccountState,
@@ -70,16 +73,33 @@ export async function deleteAccountAction(
   const user = await requireUser();
 
   if (String(formData.get("confirm") ?? "").trim() !== "DELETE") {
-    return { error: "Type DELETE to confirm." };
+    return { error: "Type DELETE in the confirmation box." };
   }
 
-  await deleteAllEntries(user.id);
+  const password = String(formData.get("password") ?? "");
+  if (!password) return { error: "Enter your password to confirm." };
+  if (!user.email) {
+    return { error: "This account cannot be deleted here. Please contact support." };
+  }
 
-  const { error } = await auth.deleteUser();
-  if (error) {
+  // Deleting everything is irreversible, so prove it is really you. Neon's
+  // delete-user endpoint is unavailable, so a sign-in is how we verify the
+  // password without ever handling the hash ourselves.
+  const { error: signInError } = await auth.signIn.email({
+    email: user.email,
+    password,
+  });
+  if (signInError) {
+    return { error: "That password is not correct." };
+  }
+
+  try {
+    await deleteAccount(user.id);
+  } catch (error) {
+    console.error("Account deletion failed", error);
     return {
       error:
-        "Your diary entries were deleted, but the account itself could not be removed. Please contact support.",
+        "Your account could not be deleted and nothing has been changed. Please contact support.",
     };
   }
 
