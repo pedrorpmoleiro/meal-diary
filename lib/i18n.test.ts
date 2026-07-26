@@ -36,11 +36,11 @@ describe("locales", () => {
   });
 });
 
-describe.each(LOCALES)("%s dictionary", (locale) => {
+describe.each([...LOCALES])("%s dictionary", (locale) => {
   const dict = dictionary(locale) as Record<string, unknown>;
 
   test("has no empty strings", () => {
-    for (const [key, value] of Object.entries(dict)) {
+    for (const value of Object.values(dict)) {
       if (typeof value === "string") {
         expect(value.trim()).not.toBe("");
       }
@@ -48,7 +48,7 @@ describe.each(LOCALES)("%s dictionary", (locale) => {
   });
 
   test("every formatter returns a non-empty string containing its arguments", () => {
-    for (const [key, value] of Object.entries(dict)) {
+    for (const value of Object.values(dict)) {
       if (typeof value !== "function") continue;
 
       // Formatters here take either (n, total), (name), or (day, n, total).
