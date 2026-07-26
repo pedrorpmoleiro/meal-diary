@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next"
+import { SpeedInsights } from "@vercel/speed-insights/next"
 
 import { getLocale, getTheme } from "@/lib/preferences";
 import "./globals.css";
@@ -57,6 +59,8 @@ export default async function RootLayout({
     >
       <body className="font-sans min-h-full flex flex-col bg-ground text-ink">
         {children}
+        <Analytics />
+        <SpeedInsights/>
       </body>
     </html>
   );
