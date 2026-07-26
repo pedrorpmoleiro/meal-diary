@@ -1,27 +1,35 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 
+import { LegalLinks } from "@/components/legal-links";
 import { Logo } from "@/components/logo";
 import { TimeZoneSync } from "@/components/timezone-sync";
 import { getTimeZone, requireUser } from "@/lib/dal";
 import { daysEndingAt, todayIn, type DayString } from "@/lib/dates";
+import { dictionary, INTL_LOCALE, type Locale } from "@/lib/i18n";
+import { getLocale } from "@/lib/preferences";
 import { getFilledSlots } from "@/lib/queries";
-import { MEAL_SLOTS } from "@/lib/slots";
+import { MEAL_SLOTS, slotLabel } from "@/lib/slots";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "Last 7 days" };
 
-function weekdayOf(day: DayString): string {
+function weekdayOf(day: DayString, locale: Locale): string {
   const [y, m, d] = day.split("-").map(Number);
-  return new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
     timeZone: "UTC",
     weekday: "narrow",
   }).format(new Date(Date.UTC(y, m - 1, d)));
 }
 
 export default async function WeekPage() {
-  const [user, timeZone] = await Promise.all([requireUser(), getTimeZone()]);
+  const [user, timeZone, locale] = await Promise.all([
+    requireUser(),
+    getTimeZone(),
+    getLocale(),
+  ]);
+  const t = dictionary(locale);
   const today = todayIn(timeZone);
   const days = daysEndingAt(today, 7);
   const filled = await getFilledSlots(user.id, days);
@@ -32,23 +40,21 @@ export default async function WeekPage() {
 
       <div className="mx-auto w-full max-w-md px-4 pb-16 pt-4">
         <header className="mb-8 flex items-center justify-between">
-          <Link href="/" aria-label="Ceia">
+          <Link href="/" aria-label={t.appName}>
             <Logo />
           </Link>
           <Link
             href={`/day/${today}`}
             className="text-xs text-ink-muted underline underline-offset-4 hover:text-ink"
           >
-            Today
+            {t.today}
           </Link>
         </header>
 
         <h1 className="font-display text-3xl leading-tight tracking-tight">
-          Last 7 days
+          {t.lastSevenDays}
         </h1>
-        <p className="mt-1.5 text-sm text-ink-faint">
-          Each column is a day; each dot a meal, from breakfast down to ceia.
-        </p>
+        <p className="mt-1.5 text-sm text-ink-faint">{t.weekIntro}</p>
 
         <div className="mt-8 flex justify-between gap-2">
           {days.map((day) => {
@@ -60,9 +66,11 @@ export default async function WeekPage() {
                 className={`flex flex-1 flex-col items-center gap-2 rounded-xl py-3 transition-colors hover:bg-ground-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                   day === today ? "bg-ground-raised" : ""
                 }`}
-                aria-label={`${day}, ${slots.size} of ${MEAL_SLOTS.length} logged`}
+                aria-label={t.weekDayLabel(day, slots.size, MEAL_SLOTS.length)}
               >
-                <span className="text-xs text-ink-faint">{weekdayOf(day)}</span>
+                <span className="text-xs text-ink-faint">
+                  {weekdayOf(day, locale)}
+                </span>
                 <span className="tnum text-xs text-ink-muted">
                   {Number(day.slice(8))}
                 </span>
@@ -98,10 +106,12 @@ export default async function WeekPage() {
                 className="size-2 rounded-full"
                 style={{ backgroundColor: slot.tone }}
               />
-              {slot.label}
+              {slotLabel(slot, locale)}
             </li>
           ))}
         </ul>
+
+        <LegalLinks locale={locale} className="mt-10" />
       </div>
     </>
   );

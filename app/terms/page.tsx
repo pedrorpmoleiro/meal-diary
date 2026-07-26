@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 
 import { LegalPage } from "@/components/legal-page";
+import { getLocale } from "@/lib/preferences";
 import { CONTROLLER, GOVERNING_LAW, LAST_UPDATED } from "@/lib/legal";
 
 export const metadata: Metadata = {
@@ -9,9 +10,11 @@ export const metadata: Metadata = {
   description: "The terms you agree to when you use Ceia.",
 };
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const locale = await getLocale();
+
   return (
-    <LegalPage title="Terms of use" updated={LAST_UPDATED}>
+    <LegalPage title="Terms of use" updated={LAST_UPDATED} locale={locale}>
       <p>
         These terms are an agreement between you and {CONTROLLER.name} (“we”,
         “us”) about your use of Ceia. By creating an account you accept them. If

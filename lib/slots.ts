@@ -10,6 +10,8 @@
  * Satori cannot resolve CSS variables. globals.css remains the source of truth
  * for anything rendered in the browser.
  */
+import type { Locale } from "@/lib/i18n";
+
 export const MEAL_SLOTS = [
   {
     id: "breakfast",
@@ -74,4 +76,19 @@ export function getSlot(id: MealSlotId): MealSlot {
   const slot = MEAL_SLOTS.find((s) => s.id === id);
   if (!slot) throw new Error(`Unknown meal slot: ${id}`);
   return slot;
+}
+
+/**
+ * The slot's name in the reading language. Both names already live on the slot
+ * — in English the Portuguese one is shown underneath as a grace note, which
+ * would be redundant when the whole app is already in Portuguese.
+ */
+export function slotLabel(slot: MealSlot, locale: Locale): string {
+  if (locale !== "pt") return slot.label;
+  return slot.pt.charAt(0).toUpperCase() + slot.pt.slice(1);
+}
+
+/** The secondary name under the heading, or null when it would just repeat. */
+export function slotSubLabel(slot: MealSlot, locale: Locale): string | null {
+  return locale === "pt" ? null : slot.pt;
 }

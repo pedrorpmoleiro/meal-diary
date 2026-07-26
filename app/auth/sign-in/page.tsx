@@ -4,29 +4,34 @@ import type { Metadata } from "next";
 import { signInAction } from "@/app/auth/actions";
 import { AuthForm } from "@/components/auth-form";
 import { CeiaMark } from "@/components/logo";
+import { dictionary } from "@/lib/i18n";
+import { getLocale } from "@/lib/preferences";
 
 export const metadata: Metadata = { title: "Sign in" };
 
-export default function SignInPage() {
+export default async function SignInPage() {
+  const locale = await getLocale();
+  const t = dictionary(locale);
+
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-6 py-16">
-      <Link href="/" aria-label="Ceia">
+      <Link href="/" aria-label={t.appName}>
         <CeiaMark className="size-9 text-ink" />
       </Link>
 
       <h1 className="mt-8 font-display text-3xl leading-tight tracking-tight">
-        Welcome back
+        {t.welcomeBack}
       </h1>
 
-      <AuthForm action={signInAction} submitLabel="Sign in" />
+      <AuthForm action={signInAction} submitLabel={t.signIn} locale={locale} />
 
       <p className="mt-6 text-sm text-ink-muted">
-        No diary yet?{" "}
+        {t.noDiaryYet}{" "}
         <Link
           href="/auth/sign-up"
           className="underline underline-offset-4 hover:text-ink"
         >
-          Start one
+          {t.startOne}
         </Link>
         .
       </p>

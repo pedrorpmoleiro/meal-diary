@@ -1,10 +1,14 @@
+import { dictionary } from "@/lib/i18n";
+import { getLocale } from "@/lib/preferences";
 import { MEAL_SLOTS } from "@/lib/slots";
 
 /**
  * Mirrors the day view's meridian so the six stations don't jump into place
  * once the query lands.
  */
-export default function Loading() {
+export default async function Loading() {
+  const t = dictionary(await getLocale());
+
   return (
     <div className="mx-auto w-full max-w-md px-4 pb-16 pt-4" aria-busy="true">
       <div className="mb-8 h-6" />
@@ -28,7 +32,7 @@ export default function Loading() {
         ))}
       </ol>
 
-      <span className="sr-only">Loading your day…</span>
+      <span className="sr-only">{t.loadingDay}</span>
     </div>
   );
 }

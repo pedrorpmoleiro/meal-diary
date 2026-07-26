@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { addDays, dayLabel, type DayString } from "@/lib/dates";
+import { dictionary, INTL_LOCALE, type Locale } from "@/lib/i18n";
 
 function Arrow({ direction }: { direction: "prev" | "next" }) {
   return (
@@ -17,7 +18,16 @@ function Arrow({ direction }: { direction: "prev" | "next" }) {
   );
 }
 
-export function DateNav({ day, today }: { day: DayString; today: DayString }) {
+export function DateNav({
+  day,
+  today,
+  locale,
+}: {
+  day: DayString;
+  today: DayString;
+  locale: Locale;
+}) {
+  const t = dictionary(locale);
   const prev = addDays(day, -1);
   const next = addDays(day, 1);
   const isToday = day === today;
@@ -27,15 +37,17 @@ export function DateNav({ day, today }: { day: DayString; today: DayString }) {
   const arrowClass =
     "inline-flex size-9 items-center justify-center rounded-full border border-rule text-ink-muted transition-colors hover:border-ink-faint hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
+  const names = { today: t.today, yesterday: t.yesterday, tomorrow: t.tomorrow };
+
   return (
     <div className="flex items-center justify-between gap-3">
-      <Link href={`/day/${prev}`} className={arrowClass} aria-label="Previous day">
+      <Link href={`/day/${prev}`} className={arrowClass} aria-label={t.previousDay}>
         <Arrow direction="prev" />
       </Link>
 
       <div className="text-center">
         <h1 className="font-display text-3xl leading-tight tracking-tight">
-          {dayLabel(day, today)}
+          {dayLabel(day, today, names, INTL_LOCALE[locale])}
         </h1>
         <p className="tnum mt-0.5 text-xs text-ink-faint">{day}</p>
         {!isToday && (
@@ -43,13 +55,13 @@ export function DateNav({ day, today }: { day: DayString; today: DayString }) {
             href={`/day/${today}`}
             className="mt-1 inline-block text-xs text-ink-muted underline underline-offset-4 hover:text-ink"
           >
-            Back to today
+            {t.backToToday}
           </Link>
         )}
       </div>
 
       {canGoForward ? (
-        <Link href={`/day/${next}`} className={arrowClass} aria-label="Next day">
+        <Link href={`/day/${next}`} className={arrowClass} aria-label={t.nextDay}>
           <Arrow direction="next" />
         </Link>
       ) : (

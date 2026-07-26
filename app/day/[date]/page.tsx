@@ -3,11 +3,14 @@ import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 
 import { DateNav } from "@/components/date-nav";
+import { LegalLinks } from "@/components/legal-links";
 import { Logo } from "@/components/logo";
 import { SlotCard } from "@/components/slot-card";
 import { TimeZoneSync } from "@/components/timezone-sync";
 import { getTimeZone, requireUser } from "@/lib/dal";
 import { isValidDayString, todayIn } from "@/lib/dates";
+import { dictionary } from "@/lib/i18n";
+import { getLocale } from "@/lib/preferences";
 import { getDay } from "@/lib/queries";
 import { MEAL_SLOTS } from "@/lib/slots";
 
@@ -25,7 +28,12 @@ export default async function DayPage(props: PageProps<"/day/[date]">) {
   const { date } = await props.params;
   if (!isValidDayString(date)) notFound();
 
-  const [user, timeZone] = await Promise.all([requireUser(), getTimeZone()]);
+  const [user, timeZone, locale] = await Promise.all([
+    requireUser(),
+    getTimeZone(),
+    getLocale(),
+  ]);
+  const t = dictionary(locale);
   const today = todayIn(timeZone);
 
   // The diary is a record, not a plan.
@@ -33,7 +41,6 @@ export default async function DayPage(props: PageProps<"/day/[date]">) {
 
   const entries = await getDay(user.id, date);
   const bySlot = new Map(entries.map((entry) => [entry.slot, entry]));
-  const loggedCount = entries.length;
 
   return (
     <>
@@ -41,7 +48,7 @@ export default async function DayPage(props: PageProps<"/day/[date]">) {
 
       <div className="relative mx-auto w-full max-w-md px-4 pb-16 pt-4">
         <header className="mb-8 flex items-center justify-between">
-          <Link href="/" aria-label="Ceia">
+          <Link href="/" aria-label={t.appName}>
             <Logo />
           </Link>
           <div className="flex items-center gap-4">
@@ -49,21 +56,21 @@ export default async function DayPage(props: PageProps<"/day/[date]">) {
               href="/week"
               className="text-xs text-ink-muted underline underline-offset-4 hover:text-ink"
             >
-              Week
+              {t.week}
             </Link>
             <Link
               href="/settings"
               className="text-xs text-ink-muted underline underline-offset-4 hover:text-ink"
             >
-              Settings
+              {t.settings}
             </Link>
           </div>
         </header>
 
-        <DateNav day={date} today={today} />
+        <DateNav day={date} today={today} locale={locale} />
 
         <p className="tnum mt-6 text-center text-xs uppercase tracking-widest text-ink-faint">
-          {loggedCount} of {MEAL_SLOTS.length} logged
+          {t.ofSixLogged(entries.length, MEAL_SLOTS.length)}
         </p>
 
         <ol className="mt-6 space-y-1">
@@ -74,6 +81,7 @@ export default async function DayPage(props: PageProps<"/day/[date]">) {
               entry={bySlot.get(slot.id) ?? null}
               day={date}
               timeZone={timeZone}
+              locale={locale}
               isLast={index === MEAL_SLOTS.length - 1}
             />
           ))}
@@ -84,6 +92,8 @@ export default async function DayPage(props: PageProps<"/day/[date]">) {
         <p className="mt-10 text-center text-xs text-ink-faint">
           {user.name ?? user.email} · {timeZone.replace("_", " ")}
         </p>
+
+        <LegalLinks locale={locale} className="mt-6 justify-center" />
       </div>
     </>
   );
