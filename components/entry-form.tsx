@@ -7,6 +7,7 @@ import {
   saveEntryAction,
   type EntryFormState,
 } from "@/app/day/[date]/[slot]/actions";
+import { applySuggestion } from "@/lib/entry-input";
 import { dictionary, type Locale } from "@/lib/i18n";
 import type { ItemKind, MealItem } from "@/lib/queries";
 
@@ -87,25 +88,14 @@ export function EntryForm({
 
   /**
    * Typing a known item name adopts the unit and kind used last time — but
-   * never overwrites a unit the user has already edited themselves.
+   * never overwrites a unit the user has already edited. The rule itself lives
+   * in lib/entry-input so it is unit-tested.
    */
   const adoptSuggestion = (key: string, name: string) => {
     setRows((current) =>
-      current.map((row) => {
-        if (row.key !== key) return row;
-
-        const match = suggestions.find(
-          (s) => s.name.toLowerCase() === name.trim().toLowerCase(),
-        );
-        if (!match) return { ...row, name };
-
-        return {
-          ...row,
-          name,
-          kind: match.kind,
-          unit: row.unitTouched ? row.unit : (match.unit ?? ""),
-        };
-      }),
+      current.map((row) =>
+        row.key === key ? { ...row, ...applySuggestion(row, name, suggestions) } : row,
+      ),
     );
   };
 

@@ -1,6 +1,13 @@
 import { describe, expect, test } from "bun:test";
 
-import { isValidTime, MAX_ITEMS, parseItems, text } from "@/lib/entry-input";
+import {
+  applySuggestion,
+  isValidTime,
+  MAX_ITEMS,
+  parseItems,
+  text,
+  type Suggestion,
+} from "@/lib/entry-input";
 
 /** Builds the parallel-array shape the repeating fieldset submits. */
 function form(
@@ -103,5 +110,100 @@ describe("parseItems", () => {
 
   test("returns an empty list for an empty form", () => {
     expect(parseItems(new FormData())).toEqual({ ok: true, value: [] });
+  });
+
+  /**
+   * Quantity used to be held in state as a number, so a half-typed "1." or a
+   * Portuguese "1,5" coerced to NaN and rendered literally as "NaN". It is now
+   * raw text, parsed here.
+   */
+  describe("half-typed and localised quantities", () => {
+    test("accepts a trailing decimal separator", () => {
+      for (const raw of ["1.", "1,"]) {
+        const result = parseItems(form([{ name: "Rice", quantity: raw }]));
+        if (!result.ok) throw new Error(`${raw} rejected: ${result.error}`);
+        expect(result.value[0].quantity).toBe(1);
+      }
+    });
+
+    test("accepts a leading decimal separator", () => {
+      const result = parseItems(form([{ name: "Oil", quantity: ",5" }]));
+      if (!result.ok) throw new Error(result.error);
+      expect(result.value[0].quantity).toBe(0.5);
+    });
+
+    test("never produces NaN — invalid input is rejected, not stored", () => {
+      for (const raw of ["abc", "1,5,5", "--1", "1e", "NaN", "Infinity"]) {
+        const result = parseItems(form([{ name: "Rice", quantity: raw }]));
+        if (result.ok) {
+          // If it parsed at all, it must be a real positive number.
+          const q = result.value[0].quantity;
+          expect(q === null || (Number.isFinite(q) && q > 0)).toBe(true);
+        } else {
+          expect(result.ok).toBe(false);
+        }
+      }
+    });
+  });
+});
+
+/**
+ * Regression tests for autocomplete overwriting a unit the user had already
+ * typed: setting your own unit and then editing the item name silently
+ * replaced it with the one used last time.
+ */
+describe("applySuggestion", () => {
+  const suggestions: Suggestion[] = [
+    { name: "Toast", unit: "slices", kind: "food" },
+    { name: "Galão", unit: "ml", kind: "drink" },
+  ];
+
+  const row = (over: Partial<Parameters<typeof applySuggestion>[0]> = {}) => ({
+    name: "",
+    unit: "",
+    kind: "food" as const,
+    unitTouched: false,
+    ...over,
+  });
+
+  test("adopts the unit and kind of a known item", () => {
+    expect(applySuggestion(row(), "Toast", suggestions)).toEqual({
+      name: "Toast",
+      unit: "slices",
+      kind: "food",
+    });
+  });
+
+  test("adopts drink kind", () => {
+    expect(applySuggestion(row(), "Galão", suggestions).kind).toBe("drink");
+  });
+
+  test("matches case-insensitively and ignores surrounding space", () => {
+    expect(applySuggestion(row(), "  tOaSt ", suggestions).unit).toBe("slices");
+  });
+
+  test("does NOT overwrite a unit the user has edited", () => {
+    const result = applySuggestion(
+      row({ unit: "half a loaf", unitTouched: true }),
+      "Toast",
+      suggestions,
+    );
+    expect(result.unit).toBe("half a loaf");
+    // The kind still updates — only the unit is protected.
+    expect(result.kind).toBe("food");
+  });
+
+  test("leaves the row alone for an unknown item, keeping what was typed", () => {
+    const result = applySuggestion(
+      row({ unit: "bowl", kind: "food", unitTouched: true }),
+      "Something new",
+      suggestions,
+    );
+    expect(result).toEqual({ name: "Something new", unit: "bowl", kind: "food" });
+  });
+
+  test("always returns the name exactly as typed, untrimmed", () => {
+    // Trimming mid-typing would fight the user; the parser trims on save.
+    expect(applySuggestion(row(), "Toast ", suggestions).name).toBe("Toast ");
   });
 });

@@ -72,8 +72,24 @@ bun run check
 Runs lint, typecheck, and tests. Or individually: `bun run lint`,
 `bun run typecheck`, `bun test`.
 
-Tests cover the pure logic that is easiest to get quietly wrong — timezone and
-DST arithmetic in `lib/dates.ts`, and form parsing in `lib/entry-input.ts`.
+The same checks run on every pull request via
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml), plus a production build
+against placeholder environment variables — deliberately fake rather than
+repository secrets, so the workflow also runs on pull requests from forks.
+
+Tests cover the pure logic that is easiest to get quietly wrong, and each bug
+found in review has a test standing over it:
+
+| Area | Guards against |
+| --- | --- |
+| `lib/dates.test.ts` | DST gaps, half-hour zones, leap years, month-grid invariants |
+| `lib/entry-input.test.ts` | `NaN` quantities from half-typed input, autocomplete overwriting a unit you typed |
+| `lib/proxy-rules.test.ts` | the proxy redirecting Server Action POSTs, which made saving fail silently |
+| `lib/theme.test.ts` | colour tokens regressing below WCAG AA, measured from `globals.css` |
+| `lib/i18n.test.ts` | a key left as English, an empty string, a formatter dropping its arguments |
+
+Anything needing a database or a browser is not covered here; those were
+verified by hand and are noted in the pull requests.
 
 ## How it fits together
 

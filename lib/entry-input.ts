@@ -19,6 +19,33 @@ export function isValidTime(value: string): boolean {
 
 export type ParseResult<T> = { ok: true; value: T } | { ok: false; error: string };
 
+export type Suggestion = { name: string; unit: string | null; kind: ItemKind };
+
+/**
+ * What typing an item name should do to the rest of the row.
+ *
+ * Adopting the unit and kind used last time is a convenience, but it must never
+ * overwrite a unit the user has already edited — that was a real bug: typing
+ * "toast" after setting your own unit silently replaced it.
+ */
+export function applySuggestion(
+  row: { name: string; unit: string; kind: ItemKind; unitTouched: boolean },
+  name: string,
+  suggestions: readonly Suggestion[],
+): { name: string; unit: string; kind: ItemKind } {
+  const match = suggestions.find(
+    (s) => s.name.toLowerCase() === name.trim().toLowerCase(),
+  );
+
+  if (!match) return { name, unit: row.unit, kind: row.kind };
+
+  return {
+    name,
+    kind: match.kind,
+    unit: row.unitTouched ? row.unit : (match.unit ?? ""),
+  };
+}
+
 /** Trimmed string value for a form field, or "" when absent. */
 export function text(formData: FormData, key: string): string {
   const value = formData.get(key);
