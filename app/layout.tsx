@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
+
+import { getTheme } from "@/lib/preferences";
 import "./globals.css";
 
 // Display: a grotesque with real character rather than the editorial serif
@@ -37,14 +39,20 @@ export const metadata: Metadata = {
   applicationName: "Ceia",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Read on the server so the correct palette is in the very first byte of
+  // HTML. The usual alternative — an inline script reading localStorage —
+  // would need a CSP exemption, and still flashes on slow connections.
+  const theme = await getTheme();
+
   return (
     <html
       lang="en"
+      {...(theme === "system" ? {} : { "data-theme": theme })}
       className={`${bricolage.variable} ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="font-sans min-h-full flex flex-col bg-ground text-ink">

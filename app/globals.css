@@ -33,8 +33,12 @@
   --slot-6: #2e2a55; /* ceia             ~23:00 */
 }
 
+/* The dark palette is applied in two situations: the OS asks for dark and the
+   user has not overridden it, or the user explicitly chose dark. CSS has no way
+   to share one declaration block between a media query and a plain selector, so
+   the values below are written twice — keep them in step. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --ground: #141227;
     --ground-raised: #1d1a38;
     --ink: #ede9e0;
@@ -54,6 +58,35 @@
     --slot-5: #8a6d9c;
     --slot-6: #8f88c9;
   }
+}
+
+/* Explicit dark, chosen in Settings. Mirrors the block above. */
+:root[data-theme="dark"] {
+  --ground: #141227;
+  --ground-raised: #1d1a38;
+  --ink: #ede9e0;
+  --ink-muted: #9c97b5;
+  --ink-faint: #8480a3;
+  --rule: #2c2850;
+  --accent: #e8a44b;
+  --accent-soft: #3a2e1c;
+  --accent-ink: #e8a44b;
+  --danger: #d97a68;
+
+  --slot-1: #f0bd6a;
+  --slot-2: #e5a256;
+  --slot-3: #d4885c;
+  --slot-4: #b8756a;
+  --slot-5: #8a6d9c;
+  --slot-6: #8f88c9;
+}
+
+/* Tells the browser which scrollbars and form control defaults to draw. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
 }
 
 @theme inline {
@@ -76,6 +109,64 @@
 body {
   background: var(--ground);
   color: var(--ink);
+}
+
+/* Long-form legal copy. Set once here rather than repeating utilities on every
+   paragraph of /privacy and /terms. */
+.legal h2 {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
+  margin-top: 2.5rem;
+  margin-bottom: 0.75rem;
+}
+.legal h3 {
+  font-weight: 600;
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+.legal p,
+.legal li {
+  color: var(--ink-muted);
+  line-height: 1.7;
+}
+.legal p + p {
+  margin-top: 0.85rem;
+}
+.legal ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+  margin-top: 0.85rem;
+}
+.legal li + li {
+  margin-top: 0.4rem;
+}
+.legal a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.legal strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.legal table {
+  width: 100%;
+  margin-top: 1rem;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.legal th,
+.legal td {
+  border: 1px solid var(--rule);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+  color: var(--ink-muted);
+}
+.legal th {
+  color: var(--ink);
+  font-weight: 600;
 }
 
 /* Times, quantities and dates are the app's real data — always tabular. */

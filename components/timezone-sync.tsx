@@ -9,13 +9,19 @@ import { useEffect } from "react";
  */
 export function TimeZoneSync() {
   useEffect(() => {
+    const cookie = (name: string) =>
+      document.cookie
+        .split("; ")
+        .find((c) => c.startsWith(`${name}=`))
+        ?.slice(name.length + 1);
+
+    // The user chose a zone in Settings; don't fight them.
+    if (cookie("tz_pinned") === "1") return;
+
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     if (!zone) return;
 
-    const current = document.cookie
-      .split("; ")
-      .find((c) => c.startsWith("tz="))
-      ?.slice(3);
+    const current = cookie("tz");
 
     if (current === encodeURIComponent(zone)) return;
 
