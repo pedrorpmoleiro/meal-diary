@@ -4,7 +4,6 @@ import type { Metadata } from "next";
 
 import { DateNav } from "@/components/date-nav";
 import { Logo } from "@/components/logo";
-import { SignOut } from "@/components/sign-out";
 import { SlotCard } from "@/components/slot-card";
 import { TimeZoneSync } from "@/components/timezone-sync";
 import { getTimeZone, requireUser } from "@/lib/dal";
@@ -52,7 +51,12 @@ export default async function DayPage(props: PageProps<"/day/[date]">) {
             >
               Week
             </Link>
-            <SignOut />
+            <Link
+              href="/settings"
+              className="text-xs text-ink-muted underline underline-offset-4 hover:text-ink"
+            >
+              Settings
+            </Link>
           </div>
         </header>
 

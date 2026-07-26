@@ -74,6 +74,15 @@ export default async function Home() {
             Sign in
           </Link>
         </div>
+
+        <footer className="mt-16 flex gap-4 border-t border-rule pt-6 text-xs">
+          <Link href="/privacy" className="text-ink-muted underline underline-offset-4 hover:text-ink">
+            Privacy
+          </Link>
+          <Link href="/terms" className="text-ink-muted underline underline-offset-4 hover:text-ink">
+            Terms
+          </Link>
+        </footer>
       </main>
     </>
   );

@@ -23,6 +23,20 @@ export default function SignUpPage() {
 
       <AuthForm action={signUpAction} submitLabel="Create account" withName />
 
+      {/* Named before the account exists, not buried in a footer — the point
+          is that you know what you are agreeing to. */}
+      <p className="mt-5 text-xs leading-relaxed text-ink-faint">
+        By creating an account you agree to the{" "}
+        <Link href="/terms" className="underline underline-offset-4 hover:text-ink">
+          terms of use
+        </Link>{" "}
+        and the{" "}
+        <Link href="/privacy" className="underline underline-offset-4 hover:text-ink">
+          privacy policy
+        </Link>
+        . Ceia is a diary, not medical or nutritional advice.
+      </p>
+
       <p className="mt-6 text-sm text-ink-muted">
         Already have one?{" "}
         <Link

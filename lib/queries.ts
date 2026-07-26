@@ -189,6 +189,33 @@ export async function deleteEntry(
   );
 }
 
+/**
+ * Everything this user has stored, for the GDPR Article 20 export. Deliberately
+ * a plain shape rather than the internal row format — it is meant to be
+ * readable by the person who asked for it.
+ */
+export async function exportEntries(userId: string): Promise<MealEntry[]> {
+  const rows = await query<EntryRow>(
+    `${ENTRY_SELECT} where e.user_id = $1 order by e.entry_date, e.slot`,
+    [userId],
+  );
+  return rows.map(toEntry);
+}
+
+/**
+ * Erasure (GDPR Article 17). The foreign key to neon_auth."user" cascades, so
+ * deleting the account removes these rows anyway — this runs first so the data
+ * is gone even if the account deletion later fails, and so erasure still works
+ * if migration 0002 has not been applied.
+ */
+export async function deleteAllEntries(userId: string): Promise<number> {
+  const rows = await query<{ id: string }>(
+    `delete from meal_entry where user_id = $1 returning id`,
+    [userId],
+  );
+  return rows.length;
+}
+
 /** Item names this user has logged before, most-used first — for autocomplete. */
 export async function suggestItems(
   userId: string,
