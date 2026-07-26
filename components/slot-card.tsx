@@ -25,6 +25,7 @@ export function SlotCard({
   timeZone,
   locale,
   isLast,
+  index,
 }: {
   slot: MealSlot;
   entry: MealEntry | null;
@@ -32,13 +33,17 @@ export function SlotCard({
   timeZone: string;
   locale: Locale;
   isLast: boolean;
+  index: number;
 }) {
   const t = dictionary(locale);
   const logged = entry !== null;
   const subLabel = slotSubLabel(slot, locale);
 
   return (
-    <li className="relative flex gap-4 pb-1">
+    <li
+      className="rise relative flex gap-4 pb-1"
+      style={{ animationDelay: `${index * 55}ms` }}
+    >
       {/* The spine, drawn per-row so it stops cleanly at the last station. */}
       {!isLast && (
         <span
@@ -49,16 +54,17 @@ export function SlotCard({
 
       <span
         aria-hidden="true"
-        className="relative z-10 mt-[7px] size-[15px] shrink-0 rounded-full border-2 transition-colors"
+        className="settle relative z-10 mt-[7px] size-[15px] shrink-0 rounded-full border-2 transition-colors duration-300"
         style={{
           borderColor: slot.tone,
           backgroundColor: logged ? slot.tone : "var(--ground)",
+          animationDelay: `${index * 55 + 90}ms`,
         }}
       />
 
       <Link
         href={`/day/${day}/${slot.id}`}
-        className="group -mx-3 flex-1 rounded-xl px-3 py-2 transition-colors hover:bg-ground-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="group -mx-3 flex-1 rounded-xl px-3 py-2 transition-all duration-200 hover:bg-ground-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         <div className="flex items-baseline justify-between gap-3">
           <span className="font-display text-lg leading-none tracking-tight">

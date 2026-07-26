@@ -2,13 +2,20 @@ import { describe, expect, test } from "bun:test";
 
 import {
   addDays,
+  addMonths,
   dayLabel,
   daysEndingAt,
   formatDayIn,
   instantFrom,
   isValidDayString,
+  isValidMonthString,
+  lastDayOfMonth,
+  monthGrid,
+  monthOf,
+  startOfWeek,
   timeIn,
   todayIn,
+  weekOf,
 } from "@/lib/dates";
 
 describe("isValidDayString", () => {
@@ -121,6 +128,84 @@ describe("instantFrom", () => {
   test("round-trips in a half-hour-offset zone", () => {
     const zone = "Asia/Kolkata"; // UTC+5:30
     expect(timeIn(instantFrom("2026-07-15", "13:45", zone), zone)).toBe("13:45");
+  });
+});
+
+describe("startOfWeek / weekOf", () => {
+  test("returns the Monday of the containing week", () => {
+    // 2026-07-26 is a Sunday; its week starts Monday 2026-07-20.
+    expect(startOfWeek("2026-07-26")).toBe("2026-07-20");
+    expect(startOfWeek("2026-07-20")).toBe("2026-07-20"); // already Monday
+    expect(startOfWeek("2026-07-22")).toBe("2026-07-20");
+  });
+
+  test("crosses a month boundary", () => {
+    // 2026-08-01 is a Saturday.
+    expect(startOfWeek("2026-08-01")).toBe("2026-07-27");
+  });
+
+  test("weekOf gives seven consecutive days, Monday first", () => {
+    const week = weekOf("2026-07-26");
+    expect(week).toHaveLength(7);
+    expect(week[0]).toBe("2026-07-20");
+    expect(week[6]).toBe("2026-07-26");
+  });
+});
+
+describe("months", () => {
+  test("validates month strings", () => {
+    expect(isValidMonthString("2026-07")).toBe(true);
+    expect(isValidMonthString("2026-13")).toBe(false);
+    expect(isValidMonthString("2026-00")).toBe(false);
+    expect(isValidMonthString("2026-7")).toBe(false);
+    expect(isValidMonthString("2026-07-01")).toBe(false);
+  });
+
+  test("addMonths crosses year boundaries", () => {
+    expect(addMonths("2026-07", 1)).toBe("2026-08");
+    expect(addMonths("2026-12", 1)).toBe("2027-01");
+    expect(addMonths("2026-01", -1)).toBe("2025-12");
+  });
+
+  test("lastDayOfMonth handles month lengths and leap years", () => {
+    expect(lastDayOfMonth("2026-07")).toBe("2026-07-31");
+    expect(lastDayOfMonth("2026-06")).toBe("2026-06-30");
+    expect(lastDayOfMonth("2026-02")).toBe("2026-02-28");
+    expect(lastDayOfMonth("2024-02")).toBe("2024-02-29");
+  });
+
+  test("monthOf extracts the month", () => {
+    expect(monthOf("2026-07-26")).toBe("2026-07");
+  });
+});
+
+describe("monthGrid", () => {
+  test("is whole Monday-first weeks covering the month", () => {
+    const grid = monthGrid("2026-07");
+    expect(grid.every((week) => week.length === 7)).toBe(true);
+    // July 2026 starts on a Wednesday, so the grid starts Monday 29 June.
+    expect(grid[0][0]).toBe("2026-06-29");
+    // And must run at least to 31 July.
+    expect(grid.at(-1)!.at(-1)! >= "2026-07-31").toBe(true);
+  });
+
+  test("every day is consecutive across the whole grid", () => {
+    const flat = monthGrid("2026-07").flat();
+    for (let i = 1; i < flat.length; i++) {
+      expect(flat[i]).toBe(addDays(flat[i - 1], 1));
+    }
+  });
+
+  test("contains every day of the month exactly once", () => {
+    const flat = monthGrid("2026-02");
+    const inMonth = flat.flat().filter((d) => d.startsWith("2026-02"));
+    expect(inMonth).toHaveLength(28);
+    expect(new Set(inMonth).size).toBe(28);
+  });
+
+  test("handles a month that starts on a Monday", () => {
+    // 2026-06-01 is a Monday — no leading days from May.
+    expect(monthGrid("2026-06")[0][0]).toBe("2026-06-01");
   });
 });
 

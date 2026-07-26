@@ -120,6 +120,65 @@ export async function getFilledSlots(
   return byDay;
 }
 
+export type RangeSummary = {
+  /** Which slots are filled, per day — drives the calendar grid. */
+  byDay: Map<DayString, Set<MealSlotId>>;
+  mealsLogged: number;
+  daysLogged: number;
+  ateOut: number;
+  atHome: number;
+  topItems: { name: string; count: number }[];
+};
+
+/**
+ * Everything the calendar needs for one date range, in two queries rather than
+ * one per day. Aggregated in JS because the grid needs the per-day breakdown
+ * anyway, so a GROUP BY would only be counted twice.
+ */
+export async function getRangeSummary(
+  userId: string,
+  from: DayString,
+  to: DayString,
+): Promise<RangeSummary> {
+  const [entries, items] = await Promise.all([
+    query<{ entry_date: string | Date; slot: MealSlotId; place: MealPlace }>(
+      `select entry_date, slot, place from meal_entry
+       where user_id = $1 and entry_date between $2 and $3`,
+      [userId, from, to],
+    ),
+    query<{ name: string; n: string }>(
+      `select i.name, count(*)::text as n
+       from meal_item i
+       join meal_entry e on e.id = i.entry_id
+       where e.user_id = $1 and e.entry_date between $2 and $3
+       group by i.name
+       order by count(*) desc, i.name
+       limit 3`,
+      [userId, from, to],
+    ),
+  ]);
+
+  const byDay = new Map<DayString, Set<MealSlotId>>();
+  let ateOut = 0;
+
+  for (const row of entries) {
+    const day = toDayString(row.entry_date);
+    const slots = byDay.get(day) ?? new Set<MealSlotId>();
+    slots.add(row.slot);
+    byDay.set(day, slots);
+    if (row.place === "out") ateOut++;
+  }
+
+  return {
+    byDay,
+    mealsLogged: entries.length,
+    daysLogged: byDay.size,
+    ateOut,
+    atHome: entries.length - ateOut,
+    topItems: items.map((row) => ({ name: row.name, count: Number(row.n) })),
+  };
+}
+
 export type SaveEntryInput = {
   day: DayString;
   slot: MealSlotId;

@@ -8,6 +8,7 @@ import {
 } from "@/app/settings/actions";
 import { signOutAction } from "@/app/auth/actions";
 import { DeleteAccount } from "@/components/delete-account";
+import { Download, Monitor, Moon, SignOut, Sun } from "@/components/icons";
 import { Logo } from "@/components/logo";
 import { getTimeZone, requireUser } from "@/lib/dal";
 import { dictionary, LOCALES, LOCALE_NAMES } from "@/lib/i18n";
@@ -62,6 +63,12 @@ export default async function SettingsPage() {
   ]);
   const t = dictionary(locale);
 
+  const ThemeIcons = {
+    system: <Monitor className="size-3.5" />,
+    light: <Sun className="size-3.5" />,
+    dark: <Moon className="size-3.5" />,
+  };
+
   const themeLabels = {
     system: t.themeSystem,
     light: t.themeLight,
@@ -93,8 +100,9 @@ export default async function SettingsPage() {
         <form action={signOutAction} className="mt-4">
           <button
             type="submit"
-            className="rounded-lg border border-rule px-4 py-2 text-sm text-ink-muted transition-colors hover:border-ink-faint hover:text-ink"
+            className="inline-flex items-center gap-2 rounded-lg border border-rule px-4 py-2 text-sm text-ink-muted transition-all duration-200 hover:border-ink-faint hover:text-ink"
           >
+            <SignOut className="size-4" />
             {t.signOut}
           </button>
         </form>
@@ -131,7 +139,10 @@ export default async function SettingsPage() {
               aria-pressed={theme === option}
               className={segmentedClass(theme === option)}
             >
-              {themeLabels[option]}
+              <span className="inline-flex items-center gap-1.5">
+                {ThemeIcons[option]}
+                {themeLabels[option]}
+              </span>
             </button>
           ))}
         </form>
@@ -164,8 +175,9 @@ export default async function SettingsPage() {
         <a
           href="/api/export"
           download
-          className="inline-block rounded-lg border border-rule px-4 py-2 text-sm text-ink-muted transition-colors hover:border-ink-faint hover:text-ink"
+          className="inline-flex items-center gap-2 rounded-lg border border-rule px-4 py-2 text-sm text-ink-muted transition-all duration-200 hover:border-ink-faint hover:text-ink"
         >
+          <Download className="size-4" />
           {t.exportData}
         </a>
 

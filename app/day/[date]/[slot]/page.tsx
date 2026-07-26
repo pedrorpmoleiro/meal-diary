@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 
 import { EntryForm } from "@/components/entry-form";
+import { ArrowLeft } from "@/components/icons";
 import { getTimeZone, requireUser } from "@/lib/dal";
 import { dayLabel, isValidDayString, timeIn, todayIn } from "@/lib/dates";
 import { dictionary, INTL_LOCALE } from "@/lib/i18n";
@@ -45,12 +46,13 @@ export default async function SlotPage(props: PageProps<"/day/[date]/[slot]">) {
     <div className="mx-auto w-full max-w-md px-4 pb-16 pt-4">
       <Link
         href={`/day/${date}`}
-        className="text-xs text-ink-muted underline underline-offset-4 hover:text-ink"
+        className="fade inline-flex items-center gap-1.5 text-xs text-ink-muted transition-colors hover:text-ink"
       >
-        ← {dayLabel(date, todayIn(timeZone), names, INTL_LOCALE[locale])}
+        <ArrowLeft className="size-3.5" />
+        {dayLabel(date, todayIn(timeZone), names, INTL_LOCALE[locale])}
       </Link>
 
-      <div className="mt-6 flex items-baseline gap-3">
+      <div className="rise mt-6 flex items-baseline gap-3">
         <span
           aria-hidden="true"
           className="size-3 shrink-0 rounded-full"

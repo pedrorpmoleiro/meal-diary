@@ -45,6 +45,74 @@ export function addDays(day: DayString, delta: number): DayString {
   return probe.toISOString().slice(0, 10);
 }
 
+/** A calendar month as `YYYY-MM`. */
+export type MonthString = string;
+
+function utc(day: DayString): Date {
+  const [y, m, d] = day.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d));
+}
+
+/**
+ * The Monday of the week containing `day`. Monday-first suits both en-GB and
+ * pt-PT; a US-facing build would want Sunday.
+ */
+export function startOfWeek(day: DayString): DayString {
+  const probe = utc(day);
+  // getUTCDay: 0 = Sunday, so Sunday counts as 6 days after Monday.
+  const offset = (probe.getUTCDay() + 6) % 7;
+  return addDays(day, -offset);
+}
+
+/** The seven days of the week containing `day`, Monday first. */
+export function weekOf(day: DayString): DayString[] {
+  const monday = startOfWeek(day);
+  return Array.from({ length: 7 }, (_, i) => addDays(monday, i));
+}
+
+export function monthOf(day: DayString): MonthString {
+  return day.slice(0, 7);
+}
+
+export function isValidMonthString(value: string): value is MonthString {
+  return /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
+}
+
+export function addMonths(month: MonthString, delta: number): MonthString {
+  const [y, m] = month.split("-").map(Number);
+  const probe = new Date(Date.UTC(y, m - 1 + delta, 1));
+  return probe.toISOString().slice(0, 7);
+}
+
+export function firstDayOfMonth(month: MonthString): DayString {
+  return `${month}-01`;
+}
+
+export function lastDayOfMonth(month: MonthString): DayString {
+  const [y, m] = month.split("-").map(Number);
+  // Day 0 of the next month is the last day of this one.
+  return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
+}
+
+/**
+ * The month laid out as whole Monday-first weeks, including the days from
+ * neighbouring months needed to square off the grid.
+ */
+export function monthGrid(month: MonthString): DayString[][] {
+  const start = startOfWeek(firstDayOfMonth(month));
+  const end = lastDayOfMonth(month);
+
+  const weeks: DayString[][] = [];
+  let cursor = start;
+  do {
+    const week = Array.from({ length: 7 }, (_, i) => addDays(cursor, i));
+    weeks.push(week);
+    cursor = addDays(cursor, 7);
+  } while (cursor <= end);
+
+  return weeks;
+}
+
 /** The `count` days ending at `day`, oldest first. */
 export function daysEndingAt(day: DayString, count: number): DayString[] {
   return Array.from({ length: count }, (_, i) => addDays(day, i - (count - 1)));
