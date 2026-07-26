@@ -137,12 +137,12 @@ export default async function SettingsPage() {
               name="theme"
               value={option}
               aria-pressed={theme === option}
-              className={segmentedClass(theme === option)}
+              /* Icon and label sit directly in the button: wrapping them in a
+                 span left the button with no accessible name. */
+              className={`${segmentedClass(theme === option)} inline-flex items-center gap-1.5`}
             >
-              <span className="inline-flex items-center gap-1.5">
-                {ThemeIcons[option]}
-                {themeLabels[option]}
-              </span>
+              {ThemeIcons[option]}
+              {themeLabels[option]}
             </button>
           ))}
         </form>
