@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { auth } from "@/lib/auth/server";
+import { shouldGate } from "@/lib/proxy-rules";
 
 /**
  * Next.js 16 renamed the `middleware` file convention to `proxy`.
@@ -15,8 +16,6 @@ import { auth } from "@/lib/auth/server";
  *    on every page and every server action.
  */
 const gate = auth.middleware({ loginUrl: "/auth/sign-in" });
-
-const PROTECTED = /^\/(day|week)(\/|$)/;
 
 function buildCsp(nonce: string): string {
   const isDev = process.env.NODE_ENV !== "production";
@@ -52,15 +51,9 @@ export async function proxy(request: NextRequest) {
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", csp);
 
-  // Server Actions POST to the page's own URL. Redirecting one would send the
-  // mutation to the sign-in page (a 307 preserves the method) and the client
-  // would get HTML where it expected an action result. Actions guard
-  // themselves, so only navigations are gated.
-  const shouldGate =
-    request.method === "GET" && PROTECTED.test(request.nextUrl.pathname);
-
+  // Only navigations are gated — see lib/proxy-rules.ts for why.
   let gated: NextResponse | undefined;
-  if (shouldGate) {
+  if (shouldGate(request.method, request.nextUrl.pathname)) {
     gated = await gate(request);
     if (gated.headers.has("location")) {
       gated.headers.set("Content-Security-Policy", csp);
