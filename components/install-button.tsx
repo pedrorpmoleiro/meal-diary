@@ -36,9 +36,11 @@ export function InstallButton({ locale }: { locale: Locale }) {
   }
 
   if (!deferred) {
-    // Chromium only fires the event when the app qualifies for installation,
-    // so saying nothing is better than offering a button that cannot work.
-    return <p className="text-sm text-ink-faint">{t.installHelp}</p>;
+    // Chromium only fires beforeinstallprompt when the app actually qualifies
+    // (served over HTTPS, manifest resolved, not already installed), so a
+    // button here would do nothing. Say why instead — and say something other
+    // than the section description, which sits directly above this.
+    return <p className="text-sm text-ink-faint">{t.installUnavailable}</p>;
   }
 
   return (

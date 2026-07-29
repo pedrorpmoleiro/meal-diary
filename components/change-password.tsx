@@ -6,6 +6,7 @@ import {
   changePasswordAction,
   type ChangePasswordState,
 } from "@/app/settings/actions";
+import { ChevronRight, Key } from "@/components/icons";
 import { dictionary, type Locale } from "@/lib/i18n";
 
 const field =
@@ -21,13 +22,16 @@ export function ChangePassword({ locale }: { locale: Locale }) {
   >(changePasswordAction, undefined);
 
   return (
-    <details className="group rounded-xl border border-rule p-4">
-      <summary className="cursor-pointer list-none text-sm text-ink-muted marker:content-none">
+    <details className="group">
+      {/* Matches the Sign out button exactly — same border, padding, size and
+          hover, so the two account actions read as a pair. */}
+      <summary className="inline-flex cursor-pointer list-none items-center gap-2 rounded-lg border border-rule px-4 py-2 text-sm text-ink-muted transition-all duration-200 marker:content-none hover:border-ink-faint hover:text-ink">
+        <Key className="size-4" />
         {t.changePassword}
-        <span className="ml-2 text-ink-faint group-open:hidden">›</span>
+        <ChevronRight className="size-3.5 text-ink-faint transition-transform duration-200 group-open:rotate-90" />
       </summary>
 
-      <form action={formAction} className="mt-4 space-y-3">
+      <form action={formAction} className="mt-4 space-y-3 rounded-xl border border-rule p-4">
         <div>
           <label htmlFor="current-password" className={label}>
             {t.currentPassword}

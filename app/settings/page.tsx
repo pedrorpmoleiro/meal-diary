@@ -114,7 +114,7 @@ export default async function SettingsPage() {
         </div>
       </Section>
 
-      <Section title={t.installApp} description={t.installHelp}>
+      <Section title={t.installApp}>
         <InstallButton locale={locale} />
       </Section>
 
