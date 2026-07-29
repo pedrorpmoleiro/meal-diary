@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next"
 import { SpeedInsights } from "@vercel/speed-insights/next"
@@ -39,6 +39,21 @@ export const metadata: Metadata = {
   description:
     "Log breakfast, mid-morning, lunch, afternoon snack, dinner and supper. What you ate, when, and whether you were home or out. No calorie counting.",
   applicationName: "Ceia",
+};
+
+/**
+ * Deliberately does NOT set maximumScale or userScalable: pinch-zoom is an
+ * accessibility feature. The zoom-on-focus that iOS does is caused by controls
+ * under 16px, and is fixed by sizing the inputs, not by banning zoom.
+ */
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f6f2ea" },
+    { media: "(prefers-color-scheme: dark)", color: "#141227" },
+  ],
 };
 
 export default async function RootLayout({

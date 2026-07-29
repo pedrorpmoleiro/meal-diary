@@ -111,3 +111,52 @@ export async function signOutAction(): Promise<void> {
 
   redirect("/");
 }
+
+export type ResetRequestState = { sent: true } | { error: string } | undefined;
+
+/**
+ * Step one of recovery. The redirect is a RELATIVE path on purpose: Better
+ * Auth validates absolute redirect URLs against the trusted origins configured
+ * on Neon's side, so an absolute URL would have to be kept in step with every
+ * deployment domain. A relative path is accepted everywhere.
+ */
+export async function requestPasswordResetAction(
+  _prev: ResetRequestState,
+  formData: FormData,
+): Promise<ResetRequestState> {
+  const locale = await getLocale();
+  const t = dictionary(locale);
+
+  const email = text(formData, "email");
+  if (!email) return { error: t.errEmailRequired };
+
+  await auth.requestPasswordReset({ email, redirectTo: "/auth/reset" });
+
+  // Always the same answer, whether or not the address has an account —
+  // otherwise this becomes the user-enumeration oracle we closed elsewhere.
+  return { sent: true };
+}
+
+export type ResetPasswordState = { error: string } | undefined;
+
+/** Step two: the token comes from the emailed link. */
+export async function resetPasswordAction(
+  _prev: ResetPasswordState,
+  formData: FormData,
+): Promise<ResetPasswordState> {
+  const locale = await getLocale();
+  const t = dictionary(locale);
+
+  const token = text(formData, "token");
+  const password = String(formData.get("password") ?? "");
+  const confirm = String(formData.get("confirm") ?? "");
+
+  if (!token) return { error: t.errResetLinkInvalid };
+  if (password.length < 8) return { error: t.errPasswordShort };
+  if (password !== confirm) return { error: t.errPasswordsDontMatch };
+
+  const { error } = await auth.resetPassword({ newPassword: password, token });
+  if (error) return { error: t.errResetLinkInvalid };
+
+  redirect("/auth/sign-in?reset=1");
+}

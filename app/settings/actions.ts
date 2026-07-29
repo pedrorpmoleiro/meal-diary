@@ -116,3 +116,40 @@ export async function deleteAccountAction(
 
   redirect("/");
 }
+
+export type ChangePasswordState =
+  | { ok: true }
+  | { error: string }
+  | undefined;
+
+/**
+ * Changing a password revokes every other session: if the reason for changing
+ * it is that someone else knows it, leaving their session alive defeats the
+ * point.
+ */
+export async function changePasswordAction(
+  _prev: ChangePasswordState,
+  formData: FormData,
+): Promise<ChangePasswordState> {
+  await requireUser();
+  const t = dictionary(await getLocale());
+
+  const current = String(formData.get("current-password") ?? "");
+  const next = String(formData.get("new-password") ?? "");
+  const confirm = String(formData.get("confirm-password") ?? "");
+
+  if (!current || !next) return { error: t.errCredentialsRequired };
+  if (next.length < 8) return { error: t.errPasswordShort };
+  if (next !== confirm) return { error: t.errPasswordsDontMatch };
+  if (next === current) return { error: t.errPasswordSame };
+
+  const { error } = await auth.changePassword({
+    currentPassword: current,
+    newPassword: next,
+    revokeOtherSessions: true,
+  });
+
+  if (error) return { error: t.errCurrentPasswordWrong };
+
+  return { ok: true };
+}

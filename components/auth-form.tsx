@@ -6,7 +6,7 @@ import type { AuthFormState } from "@/app/auth/actions";
 import { dictionary, type Locale } from "@/lib/i18n";
 
 const field =
-  "w-full rounded-lg border border-rule bg-ground-raised px-3 py-2.5 text-sm text-ink placeholder:text-ink-faint focus:border-ink-faint focus:outline-2 focus:outline-offset-1 focus:outline-accent";
+  "w-full rounded-lg border border-rule bg-ground-raised px-3 py-2.5 text-base sm:text-sm text-ink placeholder:text-ink-faint focus:border-ink-faint focus:outline-2 focus:outline-offset-1 focus:outline-accent";
 
 export function AuthForm({
   action,
