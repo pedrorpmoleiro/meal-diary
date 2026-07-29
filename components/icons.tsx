@@ -176,3 +176,13 @@ export function Monitor(props: IconProps) {
     </Icon>
   );
 }
+
+export function Key(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="8" cy="12" r="4" />
+      <path d="M12 12h8" />
+      <path d="M17 12v3.5M20 12v2.5" />
+    </Icon>
+  );
+}

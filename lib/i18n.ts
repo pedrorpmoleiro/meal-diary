@@ -184,6 +184,8 @@ const en = {
   installNotNow: "Not now",
   installIosHelp: "In Safari, tap the Share button, then “Add to Home Screen”.",
   installed: "Ceia is installed on this device.",
+  installUnavailable:
+    "This browser is not offering installation yet. On a phone, open Ceia in Chrome or Safari.",
 
   // Calendar and stats
   calendar: "Calendar",
@@ -364,6 +366,8 @@ const pt: Dictionary = {
   installNotNow: "Agora não",
   installIosHelp: "No Safari, toque no botão Partilhar e depois em “Adicionar ao ecrã principal”.",
   installed: "A Ceia está instalada neste dispositivo.",
+  installUnavailable:
+    "Este navegador ainda não oferece a instalação. No telemóvel, abra a Ceia no Chrome ou no Safari.",
 
   calendar: "Calendário",
   month: "Mês",

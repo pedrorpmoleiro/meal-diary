@@ -6,6 +6,7 @@ import {
   deleteAccountAction,
   type DeleteAccountState,
 } from "@/app/settings/actions";
+import { ChevronRight, Trash } from "@/components/icons";
 import { dictionary, type Locale } from "@/lib/i18n";
 
 /**
