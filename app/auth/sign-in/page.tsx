@@ -25,6 +25,15 @@ export default async function SignInPage() {
 
       <AuthForm action={signInAction} submitLabel={t.signIn} locale={locale} />
 
+      <p className="mt-4 text-sm">
+        <Link
+          href="/auth/forgot"
+          className="text-ink-muted underline underline-offset-4 hover:text-ink"
+        >
+          {t.forgotPassword}
+        </Link>
+      </p>
+
       <p className="mt-6 text-sm text-ink-muted">
         {t.noDiaryYet}{" "}
         <Link

@@ -40,7 +40,7 @@ const newRow = (item?: Partial<MealItem>): Row => ({
 // `w-20` / `w-24` sizings below, since Tailwind orders by utility, not by the
 // order classes appear in the attribute.
 const field =
-  "rounded-lg border border-rule bg-ground-raised px-3 py-2 text-sm text-ink placeholder:text-ink-faint focus:border-ink-faint focus:outline-2 focus:outline-offset-1 focus:outline-accent";
+  "rounded-lg border border-rule bg-ground-raised px-3 py-2 text-base sm:text-sm text-ink placeholder:text-ink-faint focus:border-ink-faint focus:outline-2 focus:outline-offset-1 focus:outline-accent";
 
 export function EntryForm({
   day,

@@ -7,7 +7,9 @@ import {
   setTimeZoneAction,
 } from "@/app/settings/actions";
 import { signOutAction } from "@/app/auth/actions";
+import { ChangePassword } from "@/components/change-password";
 import { DeleteAccount } from "@/components/delete-account";
+import { InstallButton } from "@/components/install-button";
 import { Download, Monitor, Moon, SignOut, Sun } from "@/components/icons";
 import { Logo } from "@/components/logo";
 import { getTimeZone, requireUser } from "@/lib/dal";
@@ -106,6 +108,14 @@ export default async function SettingsPage() {
             {t.signOut}
           </button>
         </form>
+
+        <div className="mt-4">
+          <ChangePassword locale={locale} />
+        </div>
+      </Section>
+
+      <Section title={t.installApp} description={t.installHelp}>
+        <InstallButton locale={locale} />
       </Section>
 
       <Section title={t.language} description={t.languageHelp}>
@@ -153,7 +163,7 @@ export default async function SettingsPage() {
           <select
             name="timezone"
             defaultValue={pinned ? timeZone : "auto"}
-            className="min-w-0 flex-1 rounded-lg border border-rule bg-ground-raised px-3 py-2 text-sm text-ink focus:outline-2 focus:outline-offset-1 focus:outline-accent"
+            className="min-w-0 flex-1 rounded-lg border border-rule bg-ground-raised px-3 py-2 text-base sm:text-sm text-ink focus:outline-2 focus:outline-offset-1 focus:outline-accent"
           >
             <option value="auto">{t.useMyDevice(timeZone)}</option>
             {COMMON_TIME_ZONES.map((zone) => (

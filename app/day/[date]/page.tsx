@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 
 import { DateNav } from "@/components/date-nav";
 import { Calendar, Settings } from "@/components/icons";
+import { InstallPrompt } from "@/components/install-prompt";
 import { LegalLinks } from "@/components/legal-links";
 import { Logo } from "@/components/logo";
 import { SlotCard } from "@/components/slot-card";
@@ -53,6 +54,7 @@ export default async function DayPage(props: PageProps<"/day/[date]">) {
   return (
     <>
       <TimeZoneSync />
+      <InstallPrompt locale={locale} />
 
       <div className="relative mx-auto w-full max-w-md px-4 pb-16 pt-4">
         <header className="fade mb-6 flex items-center justify-between">

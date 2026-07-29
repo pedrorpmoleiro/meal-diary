@@ -45,7 +45,7 @@ export function DeleteAccount({ locale }: { locale: Locale }) {
             type="password"
             autoComplete="current-password"
             required
-            className="mt-1.5 w-full rounded-lg border border-rule bg-ground-raised px-3 py-2 text-sm text-ink focus:outline-2 focus:outline-offset-1 focus:outline-danger"
+            className="mt-1.5 w-full rounded-lg border border-rule bg-ground-raised px-3 py-2 text-base sm:text-sm text-ink focus:outline-2 focus:outline-offset-1 focus:outline-danger"
           />
         </div>
 
@@ -61,7 +61,7 @@ export function DeleteAccount({ locale }: { locale: Locale }) {
             name="confirm"
             autoComplete="off"
             required
-            className="mt-1.5 w-full rounded-lg border border-rule bg-ground-raised px-3 py-2 text-sm text-ink focus:outline-2 focus:outline-offset-1 focus:outline-danger"
+            className="mt-1.5 w-full rounded-lg border border-rule bg-ground-raised px-3 py-2 text-base sm:text-sm text-ink focus:outline-2 focus:outline-offset-1 focus:outline-danger"
           />
         </div>
 
